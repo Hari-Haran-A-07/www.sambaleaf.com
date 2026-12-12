@@ -35,7 +35,7 @@ export default function NutritionalInfoModal() {
                   <span className="text-cream font-medium">{n.dish}</span>
                   <div className="flex space-x-3 text-gold-soft">
                     <span>{n.cal}</span>
-                    <span className="text-cream/40">â€¢</span>
+                    <span className="text-cream/40">•</span>
                     <span>P: {n.protein}</span>
                   </div>
                 </div>

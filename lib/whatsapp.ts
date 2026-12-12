@@ -6,7 +6,7 @@
   address?: string;
 }): string {
   const msg = encodeURIComponent(
-    `*SAMBALEAF â€” NEW ORDER INQUIRY (KARUR)*\n\n` +
+    `*SAMBALEAF — NEW ORDER INQUIRY (KARUR)*\n\n` +
     `*Dish:* ${orderDetails.dish}\n` +
     `*Quantity:* ${orderDetails.qty} Portion(s)\n` +
     `*Accompaniments:* ${orderDetails.accompaniments}\n` +

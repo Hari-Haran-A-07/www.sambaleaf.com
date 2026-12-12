@@ -10,6 +10,6 @@
     "addressRegion": "Tamil Nadu",
     "addressCountry": "IN"
   },
-  "priceRange": "â‚¹â‚¹",
+  "priceRange": "₹₹",
   "paymentAccepted": "Cash, UPI, Online"
 });

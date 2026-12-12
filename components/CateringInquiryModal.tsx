@@ -10,7 +10,7 @@ export default function CateringInquiryModal() {
 
   const sendInquiry = (e: React.FormEvent) => {
     e.preventDefault();
-    const msg = encodeURIComponent(`*SAMBALEAF â€” BULK DUM HANDI INQUIRY (KARUR)*\n\n*Event:* ${eventType}\n*Portions:* ${portions} Portions\n*Dish:* Authentic Seeraga Samba Dum Biryani Handi (100% Halal)\n\nPlease contact me with catering availability and details.`);
+    const msg = encodeURIComponent(`*SAMBALEAF — BULK DUM HANDI INQUIRY (KARUR)*\n\n*Event:* ${eventType}\n*Portions:* ${portions} Portions\n*Dish:* Authentic Seeraga Samba Dum Biryani Handi (100% Halal)\n\nPlease contact me with catering availability and details.`);
     window.open(`https://wa.me/919876543210?text=${msg}`, "_blank");
     setOpen(false);
   };
