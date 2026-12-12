@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import packageJson from '../../../package.json';
 
 export async function GET() {
   const uptimeSeconds = process.uptime();
@@ -8,7 +9,7 @@ export async function GET() {
     {
       status: 'healthy',
       service: 'sambaleaf-web',
-      version: '2.0.0',
+      version: packageJson.version,
       timestamp: new Date().toISOString(),
       uptime: {
         seconds: Math.floor(uptimeSeconds),

@@ -1,6 +1,19 @@
 # Changelog
 All notable changes to SAMBALEAF are documented in this file.
 
+## [2.2.0] - 2026-12-12 — Platform Hardening, Catering Engine & IST Scheduling
+### Fixed & Improved
+- **UTF-8 Encoding Integrity**: Repaired mojibake characters across WhatsApp checkout messages, local business JSON-LD schema, catering modal, and nutritional modal.
+- **Catalog & Nutrition Alignment**: Standardized `thalcha` dish ID mapping (`getDishNutrition`) and wired `NutritionalInfoModal` directly to `lib/nutrition.ts` (`DISH_NUTRITION` & `GRAIN_COMPARISON`).
+- **Order & Review API Hardening**: Enforced server-side `MENU_ITEMS` pricing, pincode validation (`calculateDeliveryFee`), loyalty point computation, and review rating bounds (`1–5`).
+- **CartDrawer Live Promo & Telemetry**: Re-evaluates active promo codes on quantity updates, includes promo breakdown in WhatsApp order summaries, and dispatches privacy-safe analytics events.
+
+### Added
+- **Feast & Catering Pricing Engine (`lib/catering.ts`)**: Shared yield calculations, banana leaf buffers, and bulk tier discounts powering `FeastCalculator` and `/catering`.
+- **Expanded Validation & Sanitization (`lib/validation.ts`)**: Added `normalizeIndianPhone`, `isValidPincode`, `isValidName`, and `sanitizeText`.
+- **Centralized IST Kitchen Schedule (`lib/kitchenSchedule.ts`)**: Unified UTC+05:30 lunch/evening dum window detection for `/api/status` and `StoreStatusBadge`.
+- **Expanded Automated Test Suite**: Added unit tests for catering yields, validation/sanitization helpers, and IST kitchen windows (36 passing tests).
+
 ## [2.1.0] - 2026-11-12 — Diagnostics, Telemetry, and Kitchen Intelligence Suite
 ### Added
 - **Health & Diagnostic Route (`/api/health`)**: Process uptime, Node.js memory footprint, and sub-service heartbeat checks.

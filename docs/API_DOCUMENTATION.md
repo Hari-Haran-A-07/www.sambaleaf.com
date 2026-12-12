@@ -14,8 +14,8 @@ Returns process uptime, Node.js runtime stats, memory usage, and operational sta
 {
   "status": "healthy",
   "service": "sambaleaf-web",
-  "version": "2.1.0",
-  "timestamp": "2026-11-12T15:52:00.000Z",
+  "version": "2.2.0",
+  "timestamp": "2026-12-12T16:30:00.000Z",
   "uptime": {
     "seconds": 3600,
     "formatted": "60m 0s"
@@ -115,9 +115,12 @@ Validates customer order items, phone number, pincode, and computes applicable d
   "orderId": "SB-1731427200000",
   "subtotal": 560,
   "discount": 84,
+  "appliedCoupon": "SAMBAFIRST",
   "deliveryFee": 0,
   "total": 476,
-  "estimatedDeliveryTime": "15–25 Mins"
+  "estimatedDeliveryTime": "15–25 Mins",
+  "loyaltyPointsEarned": 47,
+  "status": "Handi Sealed & Cooking"
 }
 ```
 
@@ -126,7 +129,7 @@ Validates customer order items, phone number, pincode, and computes applicable d
 ## 5. Customer Review Ingestion
 
 ### `POST /api/reviews`
-Submits a sensory rating and dining feedback for verification.
+Submits a sensory rating (`1` to `5`) and dining feedback for verification.
 
 #### Request Body
 ```json
