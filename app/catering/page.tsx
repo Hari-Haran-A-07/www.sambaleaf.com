@@ -4,71 +4,25 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Users, Utensils, ArrowLeft, Check, Sparkles, PhoneCall, Calendar } from 'lucide-react';
 import { formatINR } from '../../lib/formatters';
-
-interface Package {
-  id: string;
-  name: string;
-  pricePerPerson: number;
-  minGuests: number;
-  items: string[];
-  popular?: boolean;
-}
-
-const PACKAGES: Package[] = [
-  {
-    id: 'silver',
-    name: 'Silver Handi Feast',
-    pricePerPerson: 320,
-    minGuests: 15,
-    items: [
-      'Seeraga Samba Chicken Biryani (2 succulent pieces)',
-      'Rich Dindigul Brinjal Thalcha',
-      'Shallot & Curd Onion Raitha',
-      'Masala Braised Country Egg',
-      'Sanitized Whole Plantain Leaf & Cutlery'
-    ]
-  },
-  {
-    id: 'gold',
-    name: 'Royal Ustad Dega Feast',
-    pricePerPerson: 420,
-    minGuests: 25,
-    popular: true,
-    items: [
-      'Choice of Mutton or Chicken Seeraga Samba Biryani',
-      'Crispy Boneless Chicken 65',
-      'Authentic Dindigul Thalcha & Onion Raitha',
-      'Masala Braised Egg',
-      'Tender Coconut Elaneer Payasam',
-      'Eco-Friendly Banana Leaf Setup & Warm Thermal Delivery'
-    ]
-  },
-  {
-    id: 'grand',
-    name: 'Grand Kalyana Virundhu',
-    pricePerPerson: 580,
-    minGuests: 50,
-    items: [
-      'Slow Woodfire Mutton Biryani (Bone-in tender goat)',
-      'Karur Pepper Mutton Chukka',
-      'Crispy Chicken 65',
-      'Dindigul Thalcha + Onion Raitha + Lemon Pickle',
-      'Tender Coconut Elaneer Payasam + Nannari Herb Sarbath',
-      'Full On-Site Live Dum Carving & Service Staff (Optional)'
-    ]
-  }
-];
+import { CATERING_PACKAGES, CateringPackage, calculatePackageEstimate } from '../../lib/catering';
 
 export default function CateringPage() {
-  const [selectedPkg, setSelectedPkg] = useState<Package>(PACKAGES[1]);
+  const [selectedPkg, setSelectedPkg] = useState<CateringPackage>(CATERING_PACKAGES[1]);
   const [guests, setGuests] = useState<number>(30);
   const [eventDate, setEventDate] = useState('');
   const [venue, setVenue] = useState('Karur City');
 
-  const totalEstimate = selectedPkg.pricePerPerson * guests;
+  const estimate = calculatePackageEstimate(selectedPkg.id, guests);
+  const effectiveGuests = estimate ? estimate.effectiveGuests : guests;
+  const totalEstimate = estimate ? estimate.totalEstimate : selectedPkg.pricePerPerson * guests;
+
+  const handleSelectPackage = (pkg: CateringPackage) => {
+    setSelectedPkg(pkg);
+    setGuests((prev) => Math.max(pkg.minGuests, prev));
+  };
 
   const handleWhatsAppBooking = () => {
-    const text = `🎉 *SAMBALEAF CATERING RESERVATION (KARUR)*%0A%0A*Package:* ${selectedPkg.name}%0A*Guests:* ${guests} Persons%0A*Estimated Total:* ${formatINR(totalEstimate)}%0A*Event Date:* ${eventDate || 'To be decided'}%0A*Venue Area:* ${venue}%0A%0APlease confirm date availability and delivery logistics!`;
+    const text = `🎉 *SAMBALEAF CATERING RESERVATION (KARUR)*%0A%0A*Package:* ${selectedPkg.name}%0A*Guests:* ${effectiveGuests} Persons%0A*Estimated Total:* ${formatINR(totalEstimate)}%0A*Event Date:* ${eventDate || 'To be decided'}%0A*Venue Area:* ${venue}%0A%0APlease confirm date availability and delivery logistics!`;
     window.open(`https://wa.me/919876543210?text=${text}`, '_blank');
   };
 
@@ -98,10 +52,10 @@ export default function CateringPage() {
 
         {/* Packages Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          {PACKAGES.map((pkg) => (
+          {CATERING_PACKAGES.map((pkg) => (
             <div
               key={pkg.id}
-              onClick={() => setSelectedPkg(pkg)}
+              onClick={() => handleSelectPackage(pkg)}
               className={`cursor-pointer rounded-3xl p-6 sm:p-8 border transition-all duration-300 flex flex-col justify-between ${
                 selectedPkg.id === pkg.id
                   ? 'bg-charcoal-deep border-gold shadow-2xl ring-2 ring-gold/40 -translate-y-1'

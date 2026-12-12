@@ -3,25 +3,23 @@
 import React, { useState } from 'react';
 import { Calculator, Users, Utensils, Leaf, Check, MessageSquare } from 'lucide-react';
 import { formatINR } from '../lib/formatters';
+import { calculateFeastEstimate, MeatPreference } from '../lib/catering';
 
 export default function FeastCalculator() {
   const [guests, setGuests] = useState<number>(20);
-  const [meatPreference, setMeatPreference] = useState<'mixed' | 'mutton' | 'chicken'>('mixed');
+  const [meatPreference, setMeatPreference] = useState<MeatPreference>('mixed');
 
-  // Realistic catering yield calculations:
-  // 1 portion = approx 400g cooked biryani (including 150g meat)
-  const chickenPortions = meatPreference === 'chicken' ? guests : meatPreference === 'mixed' ? Math.ceil(guests * 0.6) : 0;
-  const muttonPortions = meatPreference === 'mutton' ? guests : meatPreference === 'mixed' ? Math.floor(guests * 0.4) : 0;
-
-  const rawRiceKg = +(guests * 0.12).toFixed(1); // 120g raw samba rice per person
-  const raithaLitres = +(guests * 0.08).toFixed(1);
-  const thalchaLitres = +(guests * 0.1).toFixed(1);
-  const bananaLeaves = guests + Math.ceil(guests * 0.1); // 10% buffer
-
-  // Pricing estimation with bulk tier discount
-  const baseCost = (chickenPortions * 280) + (muttonPortions * 360);
-  const discountPercent = guests >= 100 ? 15 : guests >= 50 ? 10 : guests >= 25 ? 5 : 0;
-  const discountedCost = Math.round(baseCost * (1 - discountPercent / 100));
+  const {
+    chickenPortions,
+    muttonPortions,
+    rawRiceKg,
+    raithaLitres,
+    thalchaLitres,
+    bananaLeaves,
+    baseCost,
+    discountPercent,
+    discountedCost
+  } = calculateFeastEstimate(guests, meatPreference);
 
   const handleWhatsAppQuote = () => {
     const text = `வணக்கம் SAMBALEAF Team! I would like a bulk catering quote for ${guests} guests (%0AMeat: ${meatPreference}%0AEstimated Portions: ${chickenPortions} Chicken, ${muttonPortions} Mutton%0AEstimated Rice: ${rawRiceKg}kg Seeraga Samba%0AEstimated Quote: ${formatINR(discountedCost)}). Please share booking availability!`;
