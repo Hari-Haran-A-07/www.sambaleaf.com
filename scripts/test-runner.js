@@ -333,6 +333,36 @@ describe('Feast Yield & Bulk Catering Engine', () => {
   });
 });
 
+// Karur IST Kitchen Schedule & Dum Batch Windows
+const { getKitchenScheduleStatus } = require('../lib/kitchenSchedule');
+describe('IST Kitchen Schedule & Batch Windows', () => {
+  test('activates Lunch Dum window between 11:30 AM and 3:30 PM IST', () => {
+    const lunch = getKitchenScheduleStatus(new Date('2026-12-12T07:00:00Z')); // 12:30 IST
+    expect(lunch.isOpen).toBe(true);
+    expect(lunch.currentPhase).toBe('Lunch Dum');
+    expect(lunch.activeBatch).toBe(2);
+  });
+  test('activates Evening Dum window between 6:30 PM and 10:30 PM IST', () => {
+    const dinner = getKitchenScheduleStatus(new Date('2026-12-12T14:30:00Z')); // 20:00 IST
+    expect(dinner.isOpen).toBe(true);
+    expect(dinner.currentPhase).toBe('Evening Dum');
+    expect(dinner.activeBatch).toBe(5);
+  });
+  test('identifies resting windows and next batch schedules accurately', () => {
+    const morning = getKitchenScheduleStatus(new Date('2026-12-12T04:00:00Z')); // 09:30 IST
+    expect(morning.isOpen).toBe(false);
+    expect(morning.nextBatchEstimate).toContain('11:30 AM Today');
+
+    const afternoon = getKitchenScheduleStatus(new Date('2026-12-12T11:30:00Z')); // 17:00 IST
+    expect(afternoon.isOpen).toBe(false);
+    expect(afternoon.nextBatchEstimate).toContain('6:30 PM Today');
+
+    const lateNight = getKitchenScheduleStatus(new Date('2026-12-12T17:30:00Z')); // 23:00 IST
+    expect(lateNight.isOpen).toBe(false);
+    expect(lateNight.nextBatchEstimate).toContain('11:30 AM Tomorrow');
+  });
+});
+
 // Summary
 console.log('\n-----------------------------------------------------');
 console.log(`\x1b[1mTest Results: ${passedTests}/${totalTests} Passed (${failedTests} Failed)\x1b[0m`);
