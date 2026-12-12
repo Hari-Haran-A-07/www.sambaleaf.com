@@ -283,6 +283,35 @@ describe('Client Resilience & TTL Storage Engine', () => {
   });
 });
 
+// Feast Yield & Bulk Catering Engine
+const { calculateFeastEstimate, getBulkDiscountPercent, calculatePackageEstimate } = require('../lib/catering');
+describe('Feast Yield & Bulk Catering Engine', () => {
+  test('computes 60/40 chicken-mutton split and rice yield accurately', () => {
+    const est = calculateFeastEstimate(20, 'mixed');
+    expect(est.chickenPortions).toBe(12);
+    expect(est.muttonPortions).toBe(8);
+    expect(est.rawRiceKg).toBe(2.4);
+    expect(est.bananaLeaves).toBe(22);
+    expect(est.discountPercent).toBe(0);
+  });
+  test('applies tiered bulk discounts at 25, 50, and 100 guest milestones', () => {
+    expect(getBulkDiscountPercent(20)).toBe(0);
+    expect(getBulkDiscountPercent(25)).toBe(5);
+    expect(getBulkDiscountPercent(50)).toBe(10);
+    expect(getBulkDiscountPercent(100)).toBe(15);
+    const est100 = calculateFeastEstimate(100, 'chicken');
+    expect(est100.baseCost).toBe(28000);
+    expect(est100.discountedCost).toBe(23800);
+    expect(est100.savingsAmount).toBe(4200);
+  });
+  test('enforces minimum guest count when calculating package estimates', () => {
+    const grand = calculatePackageEstimate('grand', 20); // grand requires min 50
+    expect(grand !== null).toBe(true);
+    expect(grand.effectiveGuests).toBe(50);
+    expect(grand.totalEstimate).toBe(50 * 580);
+  });
+});
+
 // Summary
 console.log('\n-----------------------------------------------------');
 console.log(`\x1b[1mTest Results: ${passedTests}/${totalTests} Passed (${failedTests} Failed)\x1b[0m`);
