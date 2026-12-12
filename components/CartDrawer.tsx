@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
-import { X, Plus, Minus, Trash2, Send, ShoppingBag, ShieldCheck, Tag, CheckCircle2 } from 'lucide-react';
+import { X, Plus, Minus, Trash2, Send, ShoppingBag, ShieldCheck, Tag } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { validateCoupon } from '../lib/coupons';
 import { formatINR } from '../lib/formatters';
+import { trackEvent } from '../lib/analytics';
 
 export default function CartDrawer() {
   const {
@@ -21,19 +22,40 @@ export default function CartDrawer() {
   } = useStore();
 
   const [couponCode, setCouponCode] = useState('');
-  const [couponDiscount, setCouponDiscount] = useState(0);
-  const [couponMsg, setCouponMsg] = useState<{ text: string; success: boolean } | null>(null);
+  const [appliedCode, setAppliedCode] = useState<string | null>(null);
+  const [rejectedMsg, setRejectedMsg] = useState<string | null>(null);
+
+  const activeCoupon = useMemo(() => {
+    if (!appliedCode) return null;
+    return validateCoupon(appliedCode, cartTotal);
+  }, [appliedCode, cartTotal]);
+
+  const couponDiscount = activeCoupon?.valid ? activeCoupon.discount : 0;
+  const estimatedTotal = Math.max(0, cartTotal - couponDiscount);
+  const couponMsg = appliedCode && activeCoupon
+    ? { text: activeCoupon.message, success: activeCoupon.valid }
+    : rejectedMsg
+    ? { text: rejectedMsg, success: false }
+    : null;
 
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!couponCode) return;
-    const res = validateCoupon(couponCode, cartTotal);
+    const normalized = couponCode.trim().toUpperCase();
+    if (!normalized) return;
+
+    const res = validateCoupon(normalized, cartTotal);
+    trackEvent('apply_coupon', {
+      code: normalized,
+      valid: res.valid,
+      discount: res.discount
+    });
+
     if (res.valid) {
-      setCouponDiscount(res.discount);
-      setCouponMsg({ text: res.message, success: true });
+      setAppliedCode(normalized);
+      setRejectedMsg(null);
     } else {
-      setCouponDiscount(0);
-      setCouponMsg({ text: res.message, success: false });
+      setAppliedCode(null);
+      setRejectedMsg(res.message);
     }
   };
 
@@ -51,6 +73,14 @@ export default function CartDrawer() {
       // fallback
     }
 
+    trackEvent('initiate_whatsapp_order', {
+      itemCount: cartCount,
+      subtotal: cartTotal,
+      discount: couponDiscount,
+      estimatedTotal,
+      hasCoupon: Boolean(appliedCode && couponDiscount > 0)
+    });
+
     let itemsSummary = '';
     cart.forEach((item, index) => {
       const accList = [];
@@ -61,10 +91,17 @@ export default function CartDrawer() {
       itemsSummary += `${index + 1}. *${item.name}* × ${item.quantity}${accText}\n`;
     });
 
+    const discountLine = couponDiscount > 0 && appliedCode
+      ? `*Promo Applied:* ${appliedCode} (-${formatINR(couponDiscount)})\n`
+      : '';
+
     const message = encodeURIComponent(
       `*SAMBALEAF — NEW ORDER INQUIRY (KARUR)*\n\n` +
       `*Order Details:*\n${itemsSummary}\n` +
       `*Total Items:* ${cartCount}\n` +
+      `*Subtotal:* ${formatINR(cartTotal)}\n` +
+      discountLine +
+      `*Estimated Total:* ${formatINR(estimatedTotal)}\n` +
       `*Dietary:* 100% Halal Certified\n\n` +
       `*Delivery Area in Karur:* [Please send delivery address]\n\n` +
       `Please confirm availability and dispatch time!`
@@ -213,7 +250,7 @@ export default function CartDrawer() {
                 )}
                 <div className="flex justify-between text-sm font-bold text-gold pt-1">
                   <span>Estimated Total</span>
-                  <span>{formatINR(Math.max(0, cartTotal - couponDiscount))}</span>
+                  <span>{formatINR(estimatedTotal)}</span>
                 </div>
               </div>
 
