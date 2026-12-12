@@ -67,7 +67,7 @@ export const DISH_NUTRITION: Record<string, NutritionProfile> = {
     glycemicIndex: 25,
     digestibilityRating: 'Very High'
   },
-  'brinjal-thalcha': {
+  'thalcha': {
     name: 'Dindigul Dal Brinjal Thalcha',
     servingGrams: 150,
     calories: 120,
@@ -80,6 +80,19 @@ export const DISH_NUTRITION: Record<string, NutritionProfile> = {
     digestibilityRating: 'Very High'
   }
 };
+
+const DISH_ID_ALIASES: Record<string, string> = {
+  'brinjal-thalcha': 'thalcha',
+  'dindigul-thalcha': 'thalcha'
+};
+
+/**
+ * Resolves nutritional profile by canonical menu dishId or known alias.
+ */
+export function getDishNutrition(dishId: string): NutritionProfile | undefined {
+  const normalizedId = DISH_ID_ALIASES[dishId] || dishId;
+  return DISH_NUTRITION[normalizedId];
+}
 
 /**
  * Calculates aggregate macronutrients for a given meal selection.
@@ -95,7 +108,7 @@ export function calculateMealNutrition(
 } {
   return items.reduce(
     (acc, curr) => {
-      const profile = DISH_NUTRITION[curr.dishId];
+      const profile = getDishNutrition(curr.dishId);
       if (!profile || curr.quantity <= 0) return acc;
 
       return {
