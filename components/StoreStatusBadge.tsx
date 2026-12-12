@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Flame, Clock, Sparkles } from 'lucide-react';
+import { getKitchenScheduleStatus } from '../lib/kitchenSchedule';
 
 export default function StoreStatusBadge() {
   const [status, setStatus] = useState<{ isOpen: boolean; text: string; subtext: string }>({
@@ -12,33 +12,12 @@ export default function StoreStatusBadge() {
 
   useEffect(() => {
     const checkTime = () => {
-      // Calculate current IST hours (UTC + 5:30)
-      const now = new Date();
-      const utc = now.getTime() + now.getTimezoneOffset() * 60000;
-      const istTime = new Date(utc + 3600000 * 5.5);
-      const hours = istTime.getHours();
-      const minutes = istTime.getMinutes();
-      const currentDecimal = hours + minutes / 60;
-
-      if (currentDecimal >= 11.5 && currentDecimal <= 15.5) {
-        setStatus({
-          isOpen: true,
-          text: 'LUNCH DUM ACTIVE',
-          subtext: 'Fresh handis unsealed'
-        });
-      } else if (currentDecimal >= 18.5 && currentDecimal <= 22.5) {
-        setStatus({
-          isOpen: true,
-          text: 'EVENING DUM ACTIVE',
-          subtext: 'Hot dispatch across Karur'
-        });
-      } else {
-        setStatus({
-          isOpen: false,
-          text: 'PRE-ORDERS ACCEPTED',
-          subtext: 'Next batch: 11:30 AM'
-        });
-      }
+      const schedule = getKitchenScheduleStatus();
+      setStatus({
+        isOpen: schedule.isOpen,
+        text: schedule.badgeText,
+        subtext: schedule.badgeSubtext
+      });
     };
 
     checkTime();
