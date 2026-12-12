@@ -110,7 +110,14 @@ describe('Culinary Menu Integrity', () => {
 });
 
 // Validation
-const { isValidPhone, isValidAddress } = require('../lib/validation');
+const {
+  isValidPhone,
+  normalizeIndianPhone,
+  isValidAddress,
+  isValidPincode,
+  isValidName,
+  sanitizeText
+} = require('../lib/validation');
 describe('Customer Input Validation', () => {
   test('validates 10-digit Indian mobile numbers', () => {
     expect(isValidPhone('9876543210')).toBe(true);
@@ -120,9 +127,23 @@ describe('Customer Input Validation', () => {
     expect(isValidPhone('123')).toBe(false);
     expect(isValidPhone('abcdefghij')).toBe(false);
   });
-  test('validates delivery address length', () => {
+  test('normalizes 10, 11 (0-prefixed), and 12 (91-prefixed) Indian mobile numbers', () => {
+    expect(normalizeIndianPhone('9876543210')).toBe('919876543210');
+    expect(normalizeIndianPhone('09876543210')).toBe('919876543210');
+    expect(normalizeIndianPhone('+91 98765 43210')).toBe('919876543210');
+    expect(normalizeIndianPhone('1234567890')).toBe(null);
+  });
+  test('validates delivery address length and 6-digit Indian pincodes', () => {
     expect(isValidAddress('12 Kovai Road, Karur')).toBe(true);
     expect(isValidAddress('abc')).toBe(false);
+    expect(isValidPincode('639002')).toBe(true);
+    expect(isValidPincode('039002')).toBe(false);
+    expect(isValidPincode('6390')).toBe(false);
+  });
+  test('validates patron names and sanitizes control characters', () => {
+    expect(isValidName('Ramesh K')).toBe(true);
+    expect(isValidName('A')).toBe(false);
+    expect(sanitizeText('  Hello\n\tKarur   Biryani  ')).toBe('Hello Karur Biryani');
   });
 });
 
