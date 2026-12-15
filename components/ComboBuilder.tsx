@@ -1,53 +1,61 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Layers, Plus, Check, ShoppingBag, Sparkles } from 'lucide-react';
+import { Layers, Send, ShoppingBag } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { formatINR } from '../lib/formatters';
+import { trackEvent } from '../lib/analytics';
+import {
+  COMBO_BASES,
+  COMBO_STARTERS,
+  COMBO_DESSERTS,
+  ComboOption,
+  calculateComboBoxSummary,
+  buildComboWhatsAppUrl
+} from '../lib/comboBox';
 
-interface Option {
-  id: string;
-  name: string;
-  price: number;
-  calories: number;
-}
-
-const BASES: Option[] = [
-  { id: 'b-chicken', name: 'Seeraga Samba Chicken Biryani', price: 280, calories: 620 },
-  { id: 'b-mutton', name: 'Seeraga Samba Mutton Biryani', price: 360, calories: 710 },
-  { id: 'b-duo', name: 'Royal Duo (Half Chicken + Half Mutton)', price: 340, calories: 670 }
-];
-
-const STARTERS: Option[] = [
-  { id: 's-egg', name: '2x Masala Braised Country Eggs', price: 40, calories: 150 },
-  { id: 's-c65', name: 'Dindigul Crispy Chicken 65 (Boneless)', price: 160, calories: 340 },
-  { id: 's-chukka', name: 'Karur Pepper Mutton Chukka', price: 220, calories: 390 },
-  { id: 's-none', name: 'No Extra Starter', price: 0, calories: 0 }
-];
-
-const DESSERTS: Option[] = [
-  { id: 'd-elaneer', name: 'Tender Coconut Elaneer Payasam', price: 90, calories: 180 },
-  { id: 'd-nannari', name: 'Nannari Lemon Herb Sarbath', price: 50, calories: 95 },
-  { id: 'd-none', name: 'No Dessert / Drink', price: 0, calories: 0 }
-];
+const BASES = COMBO_BASES;
+const STARTERS = COMBO_STARTERS;
+const DESSERTS = COMBO_DESSERTS;
 
 export default function ComboBuilder() {
-  const [selectedBase, setSelectedBase] = useState<Option>(BASES[0]);
-  const [selectedStarter, setSelectedStarter] = useState<Option>(STARTERS[0]);
-  const [selectedDessert, setSelectedDessert] = useState<Option>(DESSERTS[0]);
-  const { addToCart, setIsCartOpen } = useStore();
+  const [selectedBase, setSelectedBase] = useState<ComboOption>(BASES[0]);
+  const [selectedStarter, setSelectedStarter] = useState<ComboOption>(STARTERS[0]);
+  const [selectedDessert, setSelectedDessert] = useState<ComboOption>(DESSERTS[0]);
+  const { addToCart, setIsCartOpen, kitchenSettings } = useStore();
 
-  const totalPrice = selectedBase.price + selectedStarter.price + selectedDessert.price;
-  const totalCalories = selectedBase.calories + selectedStarter.calories + selectedDessert.calories;
+  const summary = calculateComboBoxSummary(
+    selectedBase.id,
+    selectedStarter.id,
+    selectedDessert.id
+  );
+  const { totalPrice, totalCalories } = summary;
 
   const handleAddToCart = () => {
+    trackEvent('add_to_cart', {
+      source: 'combo_builder',
+      dishId: summary.menuItemId,
+      totalPrice
+    });
     addToCart({
-      menuItemId: selectedBase.id === 'b-mutton' ? 'mutton-biryani' : 'chicken-biryani',
+      menuItemId: summary.menuItemId,
       quantity: 1,
       includeRaitha: true,
       includeThalcha: true
     });
     setIsCartOpen(true);
+  };
+
+  const handleOrderCustomBoxWhatsApp = () => {
+    trackEvent('initiate_whatsapp_order', {
+      source: 'combo_builder',
+      baseId: selectedBase.id,
+      starterId: selectedStarter.id,
+      dessertId: selectedDessert.id,
+      totalPrice
+    });
+    const url = buildComboWhatsAppUrl(kitchenSettings.whatsappPlaceholder, summary);
+    window.open(url, '_blank');
   };
 
   return (
@@ -185,6 +193,14 @@ export default function ComboBuilder() {
             >
               <ShoppingBag className="w-4 h-4 fill-charcoal-pure" />
               <span>Add Custom Box to Bag</span>
+            </button>
+
+            <button
+              onClick={handleOrderCustomBoxWhatsApp}
+              className="w-full mt-3 py-3 rounded-xl bg-charcoal-near hover:bg-charcoal-pure border border-gold/40 text-gold font-semibold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>Order Full Custom Box via WhatsApp</span>
             </button>
           </div>
         </div>
