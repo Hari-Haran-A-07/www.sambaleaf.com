@@ -1,6 +1,22 @@
 # Changelog
 All notable changes to SAMBALEAF are documented in this file.
 
+## [2.3.0] - 2026-12-15 — Store Persistence, Modular Catalogs & Quality Assurance
+### Fixed & Improved
+- **Kitchen Ticket (KOT) Accuracy**: Fixed sample item unit-price multiplication (`280` per unit) and stabilized token ID generation in `KitchenTicketModal`.
+- **Persistent Cart State**: Wired `StoreProvider` (`lib/store.tsx`) to `lib/storage.ts` with 24-hour TTL hydration across multi-page navigation.
+- **Allergen & Dietary Alignment**: Standardized `thalcha` ID in `lib/allergenData.ts` with alias lookup (`getAllergenProfile`) and dietary constraint filtering (`filterDishesByDietary`).
+- **Accessible FAQ Accordions**: Switched `CustomerFAQ` accordion tracking to stable `faq.id` keys and added `aria-expanded` attributes.
+- **Validated Membership & Gifting Flows**: Added patron validation (`isValidName`, `isValidPhone`) to `RoyalClubModal` and sanitized WhatsApp voucher links (`createGiftVoucher`, `buildGiftVoucherShareUrl`) in `GiftCardModal`.
+
+### Added
+- **Karur Pickup Hubs Module (`lib/hubs.ts`)**: Centralized hub coordinates, Google Maps navigation links, and served pincode matching (`getPickupHubByPincode`).
+- **Loyalty Tier Progress & Discount Math (`lib/loyalty.ts`)**: Added `getTierProgress` and `calculateLoyaltyDiscount`.
+- **Custom Handi Feast Box Engine (`lib/comboBox.ts`)**: Extracted box options, calorie/price totals, and full custom-box WhatsApp checkout (`buildComboWhatsAppUrl`).
+- **Deterministic Order Tracking & FAQ Search (`lib/orderTracking.ts`, `lib/faqData.ts`)**: Extracted query validation, seeded/hashed tracking lookup, and FAQ keyword filtering.
+- **Unified Menu Search & Review Analytics (`lib/data.ts`, `lib/reviewsData.ts`)**: Shared `searchMenuItems` across `MenuSearchBar` and `/api/menu?q=...`, plus `filterReviews` and `getRatingDistribution`.
+- **Automated Test Expansion**: Expanded `scripts/test-runner.js` from 36 to 50 passing tests.
+
 ## [2.2.0] - 2026-12-12 — Platform Hardening, Catering Engine & IST Scheduling
 ### Fixed & Improved
 - **UTF-8 Encoding Integrity**: Repaired mojibake characters across WhatsApp checkout messages, local business JSON-LD schema, catering modal, and nutritional modal.

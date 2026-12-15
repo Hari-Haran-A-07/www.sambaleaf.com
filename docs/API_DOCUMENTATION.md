@@ -14,8 +14,8 @@ Returns process uptime, Node.js runtime stats, memory usage, and operational sta
 {
   "status": "healthy",
   "service": "sambaleaf-web",
-  "version": "2.2.0",
-  "timestamp": "2026-12-12T16:30:00.000Z",
+  "version": "2.3.0",
+  "timestamp": "2026-12-15T16:00:00.000Z",
   "uptime": {
     "seconds": 3600,
     "formatted": "60m 0s"
@@ -45,6 +45,7 @@ Returns the active menu items, prices, spice notes, and accompaniments.
 
 #### Query Parameters
 - `category` *(optional)*: Filter by `'biryani'` or `'accompaniment'`.
+- `q` *(optional)*: Case-insensitive keyword search across English/Tamil dish titles, taglines, and descriptions.
 
 #### Response `200 OK`
 ```json

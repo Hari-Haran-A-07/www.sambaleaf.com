@@ -15,7 +15,7 @@ SAMBALEAF is a luxury, cinematic, conversion-focused digital food brand for an a
 
 ---
 
-## ✨ Key Features (v2.2)
+## ✨ Key Features (v2.3)
 - **Cinematic Full-Screen Hero** with live rising steam particle simulation and ambient spotlights.
 - **System Health & Diagnostic API** (`/api/health`) for runtime telemetry, uptime, and memory usage.
 - **REST API Suite & Specs**: Detailed contracts for `/api/menu`, `/api/status`, `/api/orders`, `/api/reviews`, and `/api/health` documented in [`docs/API_DOCUMENTATION.md`](docs/API_DOCUMENTATION.md).
@@ -43,7 +43,7 @@ SAMBALEAF is a luxury, cinematic, conversion-focused digital food brand for an a
 - **Multi-Currency Converter**: Support for NRI patrons gifting from UAE (AED), USA (USD), Singapore (SGD), UK (GBP).
 - **Accessibility Controls (a11y)**: Font scaler (A, A+, A++), high contrast mode, and WCAG 2.1 compliance.
 - **Kitchen Order Ticket (KOT) Generator**: Printable 80mm thermal receipt format.
-- **Automated Test Suite**: 36 comprehensive unit, integration, and pricing tests (`npm test`).
+- **Automated Test Suite**: 50 comprehensive unit, integration, and pricing tests (`npm test`).
 
 ---
 
