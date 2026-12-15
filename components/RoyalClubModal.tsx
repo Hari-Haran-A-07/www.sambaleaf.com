@@ -1,18 +1,34 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Crown, Sparkles, Check, Gift, X, ShieldAlert, Award } from 'lucide-react';
-import { LOYALTY_TIERS, getUserTier } from '../lib/loyalty';
+import { Crown, Sparkles, X, Award } from 'lucide-react';
+import { LOYALTY_TIERS, getTierProgress } from '../lib/loyalty';
+import { isValidName, isValidPhone, sanitizeText } from '../lib/validation';
+
+const WELCOME_POINTS = 50;
 
 export default function RoyalClubModal() {
   const [isOpen, setIsOpen] = useState(false);
   const [customerName, setCustomerName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
   const [registered, setRegistered] = useState(false);
+
+  const welcomeProgress = getTierProgress(WELCOME_POINTS);
 
   const handleJoin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!customerName || !phoneNumber) return;
+    const cleanedName = sanitizeText(customerName, 80);
+    if (!isValidName(cleanedName)) {
+      setFormError('Please enter your name (at least 2 characters).');
+      return;
+    }
+    if (!isValidPhone(phoneNumber)) {
+      setFormError('Please enter a valid 10-digit Indian WhatsApp number.');
+      return;
+    }
+    setCustomerName(cleanedName);
+    setFormError(null);
     setRegistered(true);
   };
 
@@ -81,6 +97,9 @@ export default function RoyalClubModal() {
                     onChange={(e) => setPhoneNumber(e.target.value)}
                     className="w-full bg-charcoal-near border border-cream/20 rounded-xl px-4 py-2.5 text-sm text-cream placeholder-cream/40 focus:outline-none focus:border-gold"
                   />
+                  {formError && (
+                    <p className="text-xs text-red-400">{formError}</p>
+                  )}
                   <button
                     type="submit"
                     className="w-full py-3 rounded-xl bg-gold hover:bg-gold-light text-charcoal-pure font-bold text-sm transition-all shadow-lg shadow-gold/20 flex items-center justify-center gap-2"
@@ -97,7 +116,7 @@ export default function RoyalClubModal() {
                 </div>
                 <h4 className="text-xl font-serif font-bold text-cream">Welcome to the Club, {customerName}!</h4>
                 <p className="text-xs text-cream/70 mt-2 mb-6">
-                  Your Sambaleaf Digital Member Pass has been initialized with <span className="text-gold font-bold">50 Welcome Grain Points</span>!
+                  Your Sambaleaf Digital Member Pass has been initialized with <span className="text-gold font-bold">{WELCOME_POINTS} Welcome Grain Points</span>!
                 </p>
 
                 {/* Digital Card Preview */}
@@ -106,9 +125,14 @@ export default function RoyalClubModal() {
                   <div className="text-lg font-serif font-bold text-cream">{customerName}</div>
                   <div className="text-xs text-cream/50 mt-4">+91 {phoneNumber}</div>
                   <div className="flex justify-between items-end mt-2">
-                    <span className="text-xs font-semibold text-emerald-400">Status: Samba Bronze</span>
-                    <span className="text-sm font-bold font-mono text-gold">50 PTS</span>
+                    <span className="text-xs font-semibold text-emerald-400">Status: {welcomeProgress.currentTier.name}</span>
+                    <span className="text-sm font-bold font-mono text-gold">{WELCOME_POINTS} PTS</span>
                   </div>
+                  {welcomeProgress.nextTier && (
+                    <div className="mt-3 text-[11px] text-cream/60">
+                      {welcomeProgress.pointsToNext} pts away from {welcomeProgress.nextTier.name} ({welcomeProgress.progressPercent}%)
+                    </div>
+                  )}
                 </div>
 
                 <button
