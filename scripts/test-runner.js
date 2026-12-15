@@ -449,6 +449,33 @@ describe('Custom Handi Feast Box Configurator', () => {
   });
 });
 
+// Live Order Tracking & FAQ Discovery
+const { isValidTrackingQuery, lookupOrderStatus } = require('../lib/orderTracking');
+const { CULINARY_FAQS, searchFaqs } = require('../lib/faqData');
+describe('Live Handi Order Tracking & FAQ Search', () => {
+  test('validates order IDs and returns deterministic tracking state', () => {
+    expect(isValidTrackingQuery('SL-7824')).toBe(true);
+    expect(isValidTrackingQuery('9876543210')).toBe(true);
+    expect(isValidTrackingQuery('ab')).toBe(false);
+
+    const seeded = lookupOrderStatus('sl-7824');
+    expect(seeded !== null).toBe(true);
+    expect(seeded.orderId).toBe('SL-7824');
+    expect(seeded.currentStep).toBe(4);
+
+    const first = lookupOrderStatus('SB-9042');
+    const second = lookupOrderStatus('SB-9042');
+    expect(first.currentStep).toBe(second.currentStep);
+    expect(first.riderName).toBe(second.riderName);
+  });
+  test('filters culinary FAQs by category and keyword query', () => {
+    expect(CULINARY_FAQS.length).toBe(6);
+    expect(searchFaqs('', 'halal').length).toBe(1);
+    expect(searchFaqs('seeraga samba', 'craft').length).toBe(1);
+    expect(searchFaqs('unmatched-xyz').length).toBe(0);
+  });
+});
+
 // Summary
 console.log('\n-----------------------------------------------------');
 console.log(`\x1b[1mTest Results: ${passedTests}/${totalTests} Passed (${failedTests} Failed)\x1b[0m`);
