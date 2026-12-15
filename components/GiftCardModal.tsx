@@ -1,9 +1,15 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Gift, Sparkles, X, Heart, Share2, Check } from 'lucide-react';
-import { VOUCHER_DENOMINATIONS, generateVoucherCode } from '../lib/giftCards';
+import { Gift, Sparkles, X, Share2 } from 'lucide-react';
+import {
+  VOUCHER_DENOMINATIONS,
+  GiftVoucher,
+  createGiftVoucher,
+  buildGiftVoucherShareUrl
+} from '../lib/giftCards';
 import { formatINR } from '../lib/formatters';
+import { isValidName } from '../lib/validation';
 
 export default function GiftCardModal() {
   const [isOpen, setIsOpen] = useState(false);
@@ -11,19 +17,29 @@ export default function GiftCardModal() {
   const [recipient, setRecipient] = useState('');
   const [sender, setSender] = useState('');
   const [occasion, setOccasion] = useState('Birthday Feast');
-  const [generatedCode, setGeneratedCode] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [voucher, setVoucher] = useState<GiftVoucher | null>(null);
 
   const handleGenerate = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!recipient || !sender) return;
-    const code = generateVoucherCode(amount);
-    setGeneratedCode(code);
+    if (!isValidName(recipient) || !isValidName(sender)) {
+      setFormError('Please enter both recipient and sender names (at least 2 characters).');
+      return;
+    }
+    setFormError(null);
+    setVoucher(
+      createGiftVoucher({
+        amount,
+        recipientName: recipient,
+        senderName: sender,
+        occasion
+      })
+    );
   };
 
   const handleShareWhatsApp = () => {
-    if (!generatedCode) return;
-    const text = `🎉 *SAMBALEAF Authentic Dindigul Biryani Feast Voucher!*%0A%0ADear *${recipient}*,%0A${sender} has gifted you a ${formatINR(amount)} Biryani Feast for your ${occasion}!%0A%0A*Voucher Code:* \`${generatedCode}\`%0A%0ARedeem anytime on https://sambaleaf.com or via WhatsApp (+91 919876543210).%0A_May your feast be blessed with the finest Seeraga Samba aroma!_`;
-    window.open(`https://wa.me/?text=${text}`, '_blank');
+    if (!voucher) return;
+    window.open(buildGiftVoucherShareUrl(voucher), '_blank');
   };
 
   return (
@@ -40,13 +56,14 @@ export default function GiftCardModal() {
         <div className="fixed inset-0 z-50 bg-charcoal-pure/85 backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-charcoal-deep border border-gold/40 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative">
             <button
-              onClick={() => { setIsOpen(false); setGeneratedCode(null); }}
+              onClick={() => { setIsOpen(false); setVoucher(null); setFormError(null); }}
+              aria-label="Close gift card modal"
               className="absolute top-5 right-5 text-cream/40 hover:text-cream"
             >
               <X className="w-5 h-5" />
             </button>
 
-            {!generatedCode ? (
+            {!voucher ? (
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <Gift className="w-4 h-4 text-gold" />
@@ -111,6 +128,10 @@ export default function GiftCardModal() {
                     <option value="Just Because Biryani">Just Because Biryani is Love</option>
                   </select>
 
+                  {formError && (
+                    <p className="text-xs text-red-400">{formError}</p>
+                  )}
+
                   <button
                     type="submit"
                     className="w-full py-3 rounded-xl bg-gold hover:bg-gold-light text-charcoal-pure font-bold text-xs uppercase tracking-wider transition-all shadow-lg shadow-gold/25"
@@ -126,7 +147,7 @@ export default function GiftCardModal() {
                 </div>
                 <h4 className="text-xl font-serif font-bold text-cream">Feast Voucher Created!</h4>
                 <p className="text-xs text-cream/70 mt-1 mb-6">
-                  Ready to send to {recipient} with love from {sender}.
+                  Ready to send to {voucher.recipientName} with love from {voucher.senderName}.
                 </p>
 
                 {/* Digital Card Preview */}
@@ -134,22 +155,22 @@ export default function GiftCardModal() {
                   <div className="flex justify-between items-start">
                     <div>
                       <div className="text-[10px] tracking-widest uppercase text-gold font-bold">SAMBALEAF FEAST CARD</div>
-                      <div className="text-sm font-serif font-bold text-cream mt-0.5">{occasion}</div>
+                      <div className="text-sm font-serif font-bold text-cream mt-0.5">{voucher.occasion}</div>
                     </div>
-                    <div className="text-xl font-serif font-bold text-gold">{formatINR(amount)}</div>
+                    <div className="text-xl font-serif font-bold text-gold">{formatINR(voucher.amount)}</div>
                   </div>
 
                   <div className="my-5 py-3 border-y border-cream/10">
-                    <div className="text-[11px] text-cream/50">For: <span className="font-semibold text-cream">{recipient}</span></div>
-                    <div className="text-[11px] text-cream/50">From: <span className="font-semibold text-cream">{sender}</span></div>
+                    <div className="text-[11px] text-cream/50">For: <span className="font-semibold text-cream">{voucher.recipientName}</span></div>
+                    <div className="text-[11px] text-cream/50">From: <span className="font-semibold text-cream">{voucher.senderName}</span></div>
                   </div>
 
                   <div className="flex justify-between items-center">
                     <div>
                       <div className="text-[9px] uppercase tracking-wider text-cream/40">Voucher Code</div>
-                      <div className="text-sm font-mono font-bold text-gold">{generatedCode}</div>
+                      <div className="text-sm font-mono font-bold text-gold">{voucher.code}</div>
                     </div>
-                    <span className="text-[10px] text-emerald-400 font-semibold">Valid 1 Year across Karur</span>
+                    <span className="text-[10px] text-emerald-400 font-semibold">Valid until {voucher.validUntil}</span>
                   </div>
                 </div>
 
@@ -162,7 +183,7 @@ export default function GiftCardModal() {
                     <span>Send via WhatsApp</span>
                   </button>
                   <button
-                    onClick={() => { setIsOpen(false); setGeneratedCode(null); }}
+                    onClick={() => { setIsOpen(false); setVoucher(null); setFormError(null); }}
                     className="px-5 py-3 rounded-xl bg-charcoal-near border border-cream/20 text-cream/80 text-xs font-semibold"
                   >
                     Close
