@@ -386,6 +386,28 @@ describe('Karur Pickup Hubs Directory', () => {
   });
 });
 
+// Allergen Safety & Dietary Filtering
+const { getAllergenProfile, filterDishesByDietary } = require('../lib/allergenData');
+describe('Allergen Safety & Dietary Matrix', () => {
+  test('resolves allergen profile via canonical thalcha ID and legacy alias', () => {
+    const canonical = getAllergenProfile('thalcha');
+    const legacy = getAllergenProfile('dindigul-thalcha');
+    expect(canonical !== undefined).toBe(true);
+    expect(canonical.dishId).toBe('thalcha');
+    expect(legacy.dishName).toBe(canonical.dishName);
+  });
+  test('filters dishes by dairy-free, nut-free, gluten-free, and spice intensity', () => {
+    const dairyFree = filterDishesByDietary({ dairyFree: true });
+    expect(dairyFree.length).toBe(1);
+    expect(dairyFree[0].dishId).toBe('thalcha');
+    const glutenAndNutFree = filterDishesByDietary({ glutenFree: true, nutFree: true });
+    expect(glutenAndNutFree.length).toBe(4);
+    const mildOnly = filterDishesByDietary({ spiceIntensity: 'Mild' });
+    expect(mildOnly.length).toBe(1);
+    expect(mildOnly[0].dishId).toBe('onion-raitha');
+  });
+});
+
 // Summary
 console.log('\n-----------------------------------------------------');
 console.log(`\x1b[1mTest Results: ${passedTests}/${totalTests} Passed (${failedTests} Failed)\x1b[0m`);
