@@ -1,22 +1,51 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Printer, X, Check, ChefHat } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Printer, X } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { formatINR } from '../lib/formatters';
 
 export default function KitchenTicketModal() {
   const [isOpen, setIsOpen] = useState(false);
+  const [tokenNumber] = useState(() => Math.floor(Math.random() * 80) + 20);
   const { cart, cartTotal } = useStore();
 
   const handlePrint = () => {
     window.print();
   };
 
-  const sampleItems = cart.length > 0 ? cart : [
-    { id: '1', name: 'Chicken Biryani (Seeraga Samba)', quantity: 2, includeRaitha: true, includeThalcha: true, priceNumeric: 560 },
-    { id: '2', name: 'Mutton Biryani (Slow Dum)', quantity: 1, includeRaitha: true, includeThalcha: true, priceNumeric: 360 }
-  ];
+  const ticketItems = useMemo(
+    () =>
+      cart.length > 0
+        ? cart
+        : [
+            {
+              id: 'sample-chicken',
+              name: 'Chicken Biryani (Seeraga Samba)',
+              quantity: 2,
+              includeRaitha: true,
+              includeThalcha: true,
+              priceNumeric: 280
+            },
+            {
+              id: 'sample-mutton',
+              name: 'Mutton Biryani (Slow Dum)',
+              quantity: 1,
+              includeRaitha: true,
+              includeThalcha: true,
+              priceNumeric: 360
+            }
+          ],
+    [cart]
+  );
+
+  const ticketTotal = useMemo(
+    () =>
+      cart.length > 0
+        ? cartTotal
+        : ticketItems.reduce((sum, item) => sum + item.priceNumeric * item.quantity, 0),
+    [cart.length, cartTotal, ticketItems]
+  );
 
   return (
     <>
@@ -34,6 +63,7 @@ export default function KitchenTicketModal() {
           <div className="bg-charcoal-deep border border-gold/40 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative">
             <button
               onClick={() => setIsOpen(false)}
+              aria-label="Close kitchen order ticket"
               className="absolute top-4 right-4 text-cream/40 hover:text-cream print:hidden"
             >
               <X className="w-5 h-5" />
@@ -45,7 +75,7 @@ export default function KitchenTicketModal() {
                 <div className="text-base font-bold tracking-wider">SAMBALEAF KARUR</div>
                 <div className="text-[10px] text-gray-600">Authentic Dindigul Woodfire Dum</div>
                 <div className="text-[10px] font-bold mt-1">KITCHEN ORDER TICKET (KOT)</div>
-                <div className="text-[10px] text-gray-500">Token #{Math.floor(Math.random() * 80) + 20}</div>
+                <div className="text-[10px] text-gray-500">Token #{tokenNumber}</div>
               </div>
 
               <div className="py-2.5 border-b border-gray-300 text-[11px] space-y-0.5">
@@ -56,23 +86,31 @@ export default function KitchenTicketModal() {
               </div>
 
               <div className="py-3 border-b-2 border-dashed border-gray-400 space-y-2">
-                {sampleItems.map((item, idx) => (
-                  <div key={idx} className="flex justify-between items-start text-xs">
-                    <div className="pr-2">
-                      <span className="font-bold">{item.quantity}x </span>
-                      <span>{item.name}</span>
-                      <div className="text-[9px] text-gray-600 pl-4">
-                        + Raitha & Thalcha Cups
+                {ticketItems.map((item) => {
+                  const cups: string[] = [];
+                  if (item.includeRaitha) cups.push('Raitha');
+                  if (item.includeThalcha) cups.push('Thalcha');
+
+                  return (
+                    <div key={item.id} className="flex justify-between items-start text-xs">
+                      <div className="pr-2">
+                        <span className="font-bold">{item.quantity}x </span>
+                        <span>{item.name}</span>
+                        {cups.length > 0 && (
+                          <div className="text-[9px] text-gray-600 pl-4">
+                            + {cups.join(' & ')} Cups
+                          </div>
+                        )}
                       </div>
+                      <span className="font-semibold">{formatINR(item.priceNumeric * item.quantity)}</span>
                     </div>
-                    <span className="font-semibold">{formatINR(item.priceNumeric * item.quantity)}</span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               <div className="pt-3 flex justify-between font-bold text-sm">
                 <span>TOTAL:</span>
-                <span>{formatINR(cartTotal || 920)}</span>
+                <span>{formatINR(ticketTotal)}</span>
               </div>
 
               <div className="text-center pt-4 text-[9px] text-gray-500">
