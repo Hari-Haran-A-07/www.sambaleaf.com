@@ -49,7 +49,7 @@ export const ALLERGEN_PROFILES: AllergenProfile[] = [
     kitchenSafetyNotes: 'Prepared in small refrigerated batches right before delivery. Probiotic rich.'
   },
   {
-    dishId: 'dindigul-thalcha',
+    dishId: 'thalcha',
     dishName: 'Dindigul Thalcha',
     isHalal: true,
     isGlutenFree: true,
@@ -61,3 +61,34 @@ export const ALLERGEN_PROFILES: AllergenProfile[] = [
     kitchenSafetyNotes: 'Slow-simmered with natural tamarind extract and country herbs.'
   }
 ];
+
+const ALLERGEN_ALIASES: Record<string, string> = {
+  'dindigul-thalcha': 'thalcha',
+  'brinjal-thalcha': 'thalcha'
+};
+
+/**
+ * Looks up allergen safety profile by menu dishId or known alias.
+ */
+export function getAllergenProfile(dishId: string): AllergenProfile | undefined {
+  const canonicalId = ALLERGEN_ALIASES[dishId] || dishId;
+  return ALLERGEN_PROFILES.find((profile) => profile.dishId === canonicalId);
+}
+
+/**
+ * Filters menu allergen profiles according to customer dietary constraints.
+ */
+export function filterDishesByDietary(filters: {
+  dairyFree?: boolean;
+  nutFree?: boolean;
+  glutenFree?: boolean;
+  spiceIntensity?: AllergenProfile['spiceIntensity'];
+}): AllergenProfile[] {
+  return ALLERGEN_PROFILES.filter((profile) => {
+    if (filters.dairyFree && profile.dairyPresent) return false;
+    if (filters.nutFree && !profile.isNutFree) return false;
+    if (filters.glutenFree && !profile.isGlutenFree) return false;
+    if (filters.spiceIntensity && profile.spiceIntensity !== filters.spiceIntensity) return false;
+    return true;
+  });
+}
