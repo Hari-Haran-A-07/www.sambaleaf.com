@@ -363,6 +363,29 @@ describe('IST Kitchen Schedule & Batch Windows', () => {
   });
 });
 
+// Karur Pickup Hubs Directory
+const { KARUR_PICKUP_HUBS, getPickupHubById, getPickupHubByPincode, buildGoogleMapsUrl } = require('../lib/hubs');
+describe('Karur Pickup Hubs Directory', () => {
+  test('contains all three Karur pickup hubs with coordinates', () => {
+    expect(KARUR_PICKUP_HUBS.length).toBe(3);
+    const kovai = getPickupHubById('kovai-road');
+    expect(kovai !== undefined).toBe(true);
+    expect(kovai.pincode).toBe('639002');
+  });
+  test('matches served Karur pincodes to nearest hub', () => {
+    const vengamedu = getPickupHubByPincode('639004');
+    expect(vengamedu !== null).toBe(true);
+    expect(vengamedu.id).toBe('kovai-road');
+    expect(getPickupHubByPincode('639005').id).toBe('thanthoni');
+    expect(getPickupHubByPincode('600001')).toBe(null);
+  });
+  test('builds encoded Google Maps navigation URLs', () => {
+    const url = buildGoogleMapsUrl('10.9574,78.0805');
+    expect(url).toContain('https://www.google.com/maps/search/?api=1&query=');
+    expect(url).toContain('10.9574');
+  });
+});
+
 // Summary
 console.log('\n-----------------------------------------------------');
 console.log(`\x1b[1mTest Results: ${passedTests}/${totalTests} Passed (${failedTests} Failed)\x1b[0m`);
