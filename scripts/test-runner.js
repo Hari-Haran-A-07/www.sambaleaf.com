@@ -431,6 +431,24 @@ describe('Allergen Safety & Dietary Matrix', () => {
   });
 });
 
+// Custom Handi Feast Box Engine
+const { calculateComboBoxSummary, buildComboWhatsAppUrl } = require('../lib/comboBox');
+describe('Custom Handi Feast Box Configurator', () => {
+  test('calculates combined price, calories, and catalog dishId accurately', () => {
+    const combo = calculateComboBoxSummary('b-mutton', 's-chukka', 'd-elaneer');
+    expect(combo.totalPrice).toBe(360 + 220 + 90);
+    expect(combo.totalCalories).toBe(710 + 390 + 180);
+    expect(combo.menuItemId).toBe('mutton-biryani');
+  });
+  test('generates encoded WhatsApp order URI with full box selections', () => {
+    const combo = calculateComboBoxSummary('b-chicken', 's-c65', 'd-nannari');
+    const url = buildComboWhatsAppUrl('919876543210', combo);
+    expect(url).toContain('https://wa.me/919876543210');
+    expect(url).toContain('Chicken%2065');
+    expect(url).toContain('Nannari');
+  });
+});
+
 // Summary
 console.log('\n-----------------------------------------------------');
 console.log(`\x1b[1mTest Results: ${passedTests}/${totalTests} Passed (${failedTests} Failed)\x1b[0m`);
