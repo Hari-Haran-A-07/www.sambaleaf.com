@@ -180,16 +180,39 @@ describe('Promotions & Coupon Engine', () => {
 });
 
 // Loyalty Points & Tier Engine
-const { calculatePointsEarned, getUserTier } = require('../lib/loyalty');
+const {
+  calculatePointsEarned,
+  getUserTier,
+  getTierProgress,
+  calculateLoyaltyDiscount
+} = require('../lib/loyalty');
 describe('Royal Dum VIP Loyalty Rewards', () => {
   test('accurately calculates 1 point per 10 rupees spent', () => {
     expect(calculatePointsEarned(560)).toBe(56);
     expect(calculatePointsEarned(1200)).toBe(120);
+    expect(calculatePointsEarned(-50)).toBe(0);
   });
   test('promotes high-frequency patrons to Gold Ustad tier', () => {
     const goldTier = getUserTier(520);
     expect(goldTier.id).toBe('gold');
     expect(goldTier.discountRate).toBe(10);
+  });
+  test('computes next-tier progress percentage and remaining points', () => {
+    const bronzeProgress = getTierProgress(100); // 100 of 200 to silver
+    expect(bronzeProgress.currentTier.id).toBe('bronze');
+    expect(bronzeProgress.nextTier.id).toBe('silver');
+    expect(bronzeProgress.pointsToNext).toBe(100);
+    expect(bronzeProgress.progressPercent).toBe(50);
+
+    const goldProgress = getTierProgress(600);
+    expect(goldProgress.nextTier).toBe(null);
+    expect(goldProgress.progressPercent).toBe(100);
+  });
+  test('calculates tier-based member discounts accurately', () => {
+    const silverDisc = calculateLoyaltyDiscount(1000, 250); // 5%
+    expect(silverDisc.discountRate).toBe(5);
+    expect(silverDisc.discountAmount).toBe(50);
+    expect(silverDisc.finalTotal).toBe(950);
   });
 });
 
