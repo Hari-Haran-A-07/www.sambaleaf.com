@@ -1,58 +1,35 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Search, CheckCircle2, Clock, Truck, ChefHat, Flame, ShieldCheck, PhoneCall } from 'lucide-react';
+import { Search, CheckCircle2, PhoneCall } from 'lucide-react';
+import {
+  ORDER_STEPS,
+  TrackingState,
+  lookupOrderStatus
+} from '../lib/orderTracking';
 
-interface TrackingState {
-  orderId: string;
-  customerName: string;
-  items: string[];
-  currentStep: number;
-  riderName: string;
-  riderPhone: string;
-  estArrival: string;
-  totalAmount: number;
-}
-
-const STEPS = [
-  { step: 1, title: 'Order Verified', desc: 'Samba rice and tender meat weighed' },
-  { step: 2, title: 'Handi Sealed', desc: 'Wheat dough seam applied over copper dega' },
-  { step: 3, title: 'Slow Woodfire Dum', desc: 'Infusing over mango wood embers' },
-  { step: 4, title: 'Aroma Lifted & Packed', desc: 'Inspected by Ustad with hot raitha & thalcha' },
-  { step: 5, title: 'Out on Karur Streets', desc: 'Thermal insulated dispatch to your door' }
-];
+const STEPS = ORDER_STEPS;
 
 export default function OrderTracker() {
   const [query, setQuery] = useState('SL-7824');
-  const [tracking, setTracking] = useState<TrackingState | null>({
-    orderId: 'SL-7824',
-    customerName: 'Praveen K.',
-    items: ['2x Seeraga Samba Chicken Biryani', '1x Dindigul Thalcha', '1x Onion Raitha'],
-    currentStep: 4,
-    riderName: 'Murugan S.',
-    riderPhone: '+91 94421 88320',
-    estArrival: '18 mins',
-    totalAmount: 600
-  });
+  const [tracking, setTracking] = useState<TrackingState | null>(() => lookupOrderStatus('SL-7824'));
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSearching, setIsSearching] = useState(false);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!query) return;
+    if (!query.trim()) return;
     setIsSearching(true);
     setTimeout(() => {
       setIsSearching(false);
-      setTracking({
-        orderId: query.toUpperCase(),
-        customerName: 'Valued Food Lover',
-        items: ['1x Signature Mutton Biryani', '1x Seeraga Samba Chicken Biryani'],
-        currentStep: Math.floor(Math.random() * 3) + 3,
-        riderName: 'Selva Kumar',
-        riderPhone: '+91 98422 12904',
-        estArrival: '14 mins',
-        totalAmount: 640
-      });
-    }, 500);
+      const result = lookupOrderStatus(query);
+      if (!result) {
+        setErrorMsg('Enter a valid Order ID (e.g. SL-7824) or 10-digit WhatsApp number.');
+        return;
+      }
+      setErrorMsg(null);
+      setTracking(result);
+    }, 350);
   };
 
   return (
@@ -85,6 +62,9 @@ export default function OrderTracker() {
             {isSearching ? 'Tracking...' : 'Track'}
           </button>
         </form>
+        {errorMsg && (
+          <p className="text-xs text-red-400 text-center mt-3">{errorMsg}</p>
+        )}
       </div>
 
       {tracking && (
