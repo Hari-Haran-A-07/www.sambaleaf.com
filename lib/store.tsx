@@ -1,8 +1,12 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { MenuItem, KitchenSettings } from './types';
 import { MENU_ITEMS } from './data';
+import { getStoredItem, setStoredItem, removeStoredItem } from './storage';
+
+const CART_STORAGE_KEY = 'sambaleaf_cart_v1';
+const CART_TTL_SECONDS = 24 * 60 * 60; // 24 hours
 
 interface CartItem {
   id: string;
@@ -37,7 +41,25 @@ const StoreContext = createContext<StoreContextType | undefined>(undefined);
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [menuItems, setMenuItems] = useState<MenuItem[]>(MENU_ITEMS);
   const [cart, setCart] = useState<CartItem[]>([]);
+  const hasHydratedCart = useRef(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
+
+  useEffect(() => {
+    const savedCart = getStoredItem<CartItem[]>(CART_STORAGE_KEY, []);
+    if (Array.isArray(savedCart) && savedCart.length > 0) {
+      setCart(savedCart.filter((it) => it && typeof it.id === 'string' && it.quantity > 0));
+    }
+    hasHydratedCart.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!hasHydratedCart.current) return;
+    if (cart.length > 0) {
+      setStoredItem(CART_STORAGE_KEY, cart, CART_TTL_SECONDS);
+    } else {
+      removeStoredItem(CART_STORAGE_KEY);
+    }
+  }, [cart]);
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [kitchenSettings, setKitchenSettings] = useState<KitchenSettings>({
     isOpen: true,
