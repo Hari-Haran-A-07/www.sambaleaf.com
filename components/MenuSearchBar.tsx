@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, X, SlidersHorizontal, Plus, Check } from 'lucide-react';
-import { MENU_ITEMS } from '../lib/data';
+import { MENU_ITEMS, searchMenuItems } from '../lib/data';
 import { MenuItem } from '../lib/types';
 import { useStore } from '../lib/store';
 import { formatINR } from '../lib/formatters';
@@ -29,15 +29,7 @@ export default function MenuSearchBar() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
 
-  const filteredItems = MENU_ITEMS.filter((item) => {
-    const matchesSearch =
-      item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.tamilName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.tagline.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesTag = selectedTag === 'all' || item.category === selectedTag;
-    return matchesSearch && matchesTag;
-  });
+  const filteredItems = searchMenuItems(searchTerm, selectedTag);
 
   const handleQuickAdd = (item: MenuItem) => {
     addToCart({

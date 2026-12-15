@@ -2,18 +2,14 @@
 
 import React, { useState } from 'react';
 import { Star, ShieldCheck, Heart, MessageSquarePlus, MapPin } from 'lucide-react';
-import { REVIEWS_DATA, getAverageRating } from '../lib/reviewsData';
+import { REVIEWS_DATA, filterReviews, getAverageRating, ReviewDishFilter } from '../lib/reviewsData';
 
 export default function CustomerReviews() {
-  const [filter, setFilter] = useState<'all' | 'mutton' | 'chicken'>('all');
+  const [filter, setFilter] = useState<ReviewDishFilter>('all');
   const [showSubmitModal, setShowSubmitModal] = useState(false);
-  const { score, totalCount, satisfactionRate } = getAverageRating();
+  const { score, satisfactionRate } = getAverageRating();
 
-  const filtered = REVIEWS_DATA.filter(r => {
-    if (filter === 'mutton') return r.orderItem.toLowerCase().includes('mutton');
-    if (filter === 'chicken') return r.orderItem.toLowerCase().includes('chicken');
-    return true;
-  });
+  const filtered = filterReviews(filter);
 
   return (
     <section className="py-20 bg-charcoal-pure border-t border-cream/10 relative overflow-hidden">

@@ -229,3 +229,29 @@ export const BRAND_VALUES = [
     text: 'Our kitchen maintains a strict 100% Halal commitment. Clean sourcing, pure ingredients, and absolute culinary integrity.'
   }
 ];
+
+export function getMenuItemById(id: string): MenuItem | undefined {
+  return MENU_ITEMS.find((item) => item.id === id);
+}
+
+/**
+ * Searches signature menu items by English/Tamil name, tagline, description, and category.
+ */
+export function searchMenuItems(
+  query: string,
+  category: 'all' | MenuItem['category'] = 'all'
+): MenuItem[] {
+  const normalized = query.trim().toLowerCase();
+  return MENU_ITEMS.filter((item) => {
+    const matchesCategory = category === 'all' || item.category === category;
+    if (!matchesCategory) return false;
+    if (!normalized) return true;
+
+    return (
+      item.name.toLowerCase().includes(normalized) ||
+      item.tamilName.toLowerCase().includes(normalized) ||
+      item.description.toLowerCase().includes(normalized) ||
+      item.tagline.toLowerCase().includes(normalized)
+    );
+  });
+}

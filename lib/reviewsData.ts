@@ -81,3 +81,19 @@ export function getAverageRating(): { score: number; totalCount: number; satisfa
     satisfactionRate: 98.4
   };
 }
+
+export type ReviewDishFilter = 'all' | 'mutton' | 'chicken';
+
+export function filterReviews(filter: ReviewDishFilter = 'all'): Review[] {
+  if (filter === 'all') return REVIEWS_DATA;
+  return REVIEWS_DATA.filter((r) => r.orderItem.toLowerCase().includes(filter));
+}
+
+export function getRatingDistribution(): Record<1 | 2 | 3 | 4 | 5, number> {
+  const dist: Record<1 | 2 | 3 | 4 | 5, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  for (const review of REVIEWS_DATA) {
+    const rounded = Math.min(5, Math.max(1, Math.round(review.rating))) as 1 | 2 | 3 | 4 | 5;
+    dist[rounded] += 1;
+  }
+  return dist;
+}

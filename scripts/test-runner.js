@@ -476,6 +476,37 @@ describe('Live Handi Order Tracking & FAQ Search', () => {
   });
 });
 
+// Menu Discovery, Customer Reviews & Digital Gifting
+const { getMenuItemById, searchMenuItems } = require('../lib/data');
+const { filterReviews, getRatingDistribution } = require('../lib/reviewsData');
+const { createGiftVoucher, isValidVoucherCode, buildGiftVoucherShareUrl } = require('../lib/giftCards');
+describe('Menu Search, Reviews & Digital Gift Vouchers', () => {
+  test('searches catalog by English/Tamil keyword and category', () => {
+    expect(getMenuItemById('thalcha').priceNumeric).toBe(50);
+    expect(searchMenuItems('mutton', 'biryani').length).toBe(1);
+    expect(searchMenuItems('சிக்கன்', 'biryani').length).toBe(1);
+    expect(searchMenuItems('', 'accompaniment').length).toBe(2);
+  });
+  test('filters verified patron reviews and aggregates star distribution', () => {
+    const muttonReviews = filterReviews('mutton');
+    expect(muttonReviews.length).toBeGreaterThan(0);
+    const dist = getRatingDistribution();
+    expect(dist[5]).toBe(5);
+  });
+  test('generates validated gift vouchers and encoded WhatsApp share links', () => {
+    const voucher = createGiftVoucher({
+      amount: 1000,
+      recipientName: 'Arun & Priya',
+      senderName: 'Karthik',
+      occasion: 'Wedding Anniversary'
+    });
+    expect(isValidVoucherCode(voucher.code)).toBe(true);
+    const shareUrl = buildGiftVoucherShareUrl(voucher);
+    expect(shareUrl).toContain('https://wa.me/?text=');
+    expect(shareUrl).toContain(encodeURIComponent(voucher.code));
+  });
+});
+
 // Summary
 console.log('\n-----------------------------------------------------');
 console.log(`\x1b[1mTest Results: ${passedTests}/${totalTests} Passed (${failedTests} Failed)\x1b[0m`);

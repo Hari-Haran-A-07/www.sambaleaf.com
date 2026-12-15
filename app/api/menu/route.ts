@@ -1,14 +1,16 @@
 import { NextResponse } from 'next/server';
-import { MENU_ITEMS } from '../../../lib/data';
+import { searchMenuItems } from '../../../lib/data';
+import { MenuItem } from '../../../lib/types';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const category = searchParams.get('category');
+  const rawCategory = searchParams.get('category');
+  const query = searchParams.get('q') || '';
 
-  let items = MENU_ITEMS;
-  if (category) {
-    items = items.filter(i => i.category === category);
-  }
+  const category: 'all' | MenuItem['category'] =
+    rawCategory === 'biryani' || rawCategory === 'accompaniment' ? rawCategory : 'all';
+
+  const items = searchMenuItems(query, category);
 
   return NextResponse.json({
     success: true,
