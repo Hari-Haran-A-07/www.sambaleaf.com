@@ -507,6 +507,38 @@ describe('Menu Search, Reviews & Digital Gift Vouchers', () => {
   });
 });
 
+// Authoritative Server-Side Order Pricing Engine
+const { calculateOrderPricing } = require('../lib/orderPricing');
+describe('Server-Side Order Pricing Engine', () => {
+  test('computes subtotal, coupon discount, zone delivery fee, and loyalty points', () => {
+    const res = calculateOrderPricing({
+      items: [{ dishId: 'chicken-biryani', quantity: 2 }], // 560
+      couponCode: 'SAMBAFIRST', // 15% = 84 -> discounted 476
+      pincode: '639004' // threshold 500 -> fee 25 -> total 501
+    });
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.subtotal).toBe(560);
+      expect(res.discount).toBe(84);
+      expect(res.appliedCoupon).toBe('SAMBAFIRST');
+      expect(res.deliveryFee).toBe(25);
+      expect(res.total).toBe(501);
+      expect(res.loyaltyPointsEarned).toBe(50);
+    }
+  });
+  test('rejects unknown items and invalid quantities cleanly', () => {
+    const badItem = calculateOrderPricing({
+      items: [{ dishId: 'nonexistent-dish', quantity: 1 }]
+    });
+    expect(badItem.ok).toBe(false);
+
+    const badQty = calculateOrderPricing({
+      items: [{ dishId: 'mutton-biryani', quantity: 0 }]
+    });
+    expect(badQty.ok).toBe(false);
+  });
+});
+
 // Summary
 console.log('\n-----------------------------------------------------');
 console.log(`\x1b[1mTest Results: ${passedTests}/${totalTests} Passed (${failedTests} Failed)\x1b[0m`);
