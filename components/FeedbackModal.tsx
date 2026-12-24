@@ -1,7 +1,19 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { MessageSquareHeart, Star, X, Check, HeartHandshake } from 'lucide-react';
+import { SITE_CONFIG } from '../lib/siteConfig';
+import { sanitizeText } from '../lib/validation';
+import { trackEvent } from '../lib/analytics';
+
+const SENSORY_TAGS = [
+  'Aroma 10/10',
+  'Grain Separated & Soft',
+  'Meat Melt-in-Mouth',
+  'Pure A2 Ghee Sheen',
+  'Piping Hot Delivery',
+  'Authentic Thalcha Tang'
+] as const;
 
 export default function FeedbackModal() {
   const [isOpen, setIsOpen] = useState(false);
@@ -10,27 +22,37 @@ export default function FeedbackModal() {
   const [comment, setComment] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  const tags = [
-    'Aroma 10/10',
-    'Grain Separated & Soft',
-    'Meat Melt-in-Mouth',
-    'Pure A2 Ghee Sheen',
-    'Piping Hot Delivery',
-    'Authentic Thalcha Tang'
-  ];
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen]);
 
-  const toggleTag = (t: string) => {
-    if (selectedTags.includes(t)) {
-      setSelectedTags(selectedTags.filter(item => item !== t));
-    } else {
-      setSelectedTags([...selectedTags, t]);
-    }
+  const toggleTag = (tag: string) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag]
+    );
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const reviewText = `🌟 *SAMBALEAF FEAST FEEDBACK*%0A*Rating:* ${rating}/5 Stars%0A*Highlights:* ${selectedTags.join(', ') || 'Authentic Dum'}%0A*Comment:* ${comment || 'Delicious Seeraga Samba taste!'}`;
-    window.open(`https://wa.me/919876543210?text=${reviewText}`, '_blank');
+    const cleanedComment = sanitizeText(comment, 400) || 'Delicious Seeraga Samba taste!';
+    trackEvent('initiate_whatsapp_order', {
+      source: 'sensory_feedback',
+      rating,
+      tagCount: selectedTags.length
+    });
+
+    const reviewText = encodeURIComponent(
+      `🌟 *SAMBALEAF FEAST FEEDBACK*\n` +
+        `*Rating:* ${rating}/5 Stars\n` +
+        `*Highlights:* ${selectedTags.join(', ') || 'Authentic Dum'}\n` +
+        `*Comment:* ${cleanedComment}`
+    );
+    window.open(`https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${reviewText}`, '_blank');
     setSubmitted(true);
     setTimeout(() => {
       setSubmitted(false);
@@ -41,6 +63,7 @@ export default function FeedbackModal() {
   return (
     <>
       <button
+        type="button"
         onClick={() => setIsOpen(true)}
         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-charcoal-near border border-cream/20 text-cream/70 hover:text-gold text-xs font-medium transition"
         title="Share your dining feedback"
@@ -50,10 +73,17 @@ export default function FeedbackModal() {
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 bg-charcoal-pure/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Share sensory dining feedback"
+          className="fixed inset-0 z-50 bg-charcoal-pure/85 backdrop-blur-md flex items-center justify-center p-4"
+        >
           <div className="bg-charcoal-deep border border-gold/40 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
             <button
+              type="button"
               onClick={() => setIsOpen(false)}
+              aria-label="Close feedback modal"
               className="absolute top-5 right-5 text-cream/40 hover:text-cream"
             >
               <X className="w-5 h-5" />
@@ -79,6 +109,7 @@ export default function FeedbackModal() {
                       <button
                         key={star}
                         type="button"
+                        aria-label={`Rate ${star} out of 5 stars`}
                         onClick={() => setRating(star)}
                         className="p-1 hover:scale-125 transition-transform"
                       >
@@ -95,10 +126,11 @@ export default function FeedbackModal() {
                   <div>
                     <label className="text-xs text-cream/60 block mb-2 font-semibold">What stood out to your senses?</label>
                     <div className="flex flex-wrap gap-1.5">
-                      {tags.map((t) => (
+                      {SENSORY_TAGS.map((t) => (
                         <button
                           key={t}
                           type="button"
+                          aria-pressed={selectedTags.includes(t)}
                           onClick={() => toggleTag(t)}
                           className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
                             selectedTags.includes(t)
@@ -115,6 +147,7 @@ export default function FeedbackModal() {
                   {/* Comments */}
                   <textarea
                     rows={3}
+                    aria-label="Feedback notes for the Ustad"
                     placeholder="Share any special notes with our Ustad..."
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
