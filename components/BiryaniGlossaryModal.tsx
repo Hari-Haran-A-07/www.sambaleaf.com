@@ -1,68 +1,33 @@
 'use client';
 
-import React, { useState } from 'react';
-import { BookOpen, X, Sparkles, Volume2 } from 'lucide-react';
-
-interface GlossaryTerm {
-  term: string;
-  tamilTerm: string;
-  phonetic: string;
-  definition: string;
-  culturalNote: string;
-}
-
-const TERMS: GlossaryTerm[] = [
-  {
-    term: 'Dum',
-    tamilTerm: 'தம்',
-    phonetic: 'Dhum',
-    definition: 'The art of slow cooking by sealing the vessel lid with whole-wheat dough and placing burning embers both beneath and above the rim.',
-    culturalNote: 'Traps the volatile essential oils of spices so none escape into the air.'
-  },
-  {
-    term: 'Seeraga Samba',
-    tamilTerm: 'சீரக சம்பா',
-    phonetic: 'See-ra-ga Saam-baa',
-    definition: 'The indigenous aromatic short grain of Tamil Nadu, celebrated for centuries in ancient Sangam literature.',
-    culturalNote: 'Absorbs up to 2.8 times its weight in rich meat juices without bursting.'
-  },
-  {
-    term: 'Dega / Handi',
-    tamilTerm: 'தேகா / அண்டி',
-    phonetic: 'Dhay-gaa',
-    definition: 'Traditional heavy-bottom copper cooking pot with a narrow neck, lined with pure food-grade tin (Kalai).',
-    culturalNote: 'Copper diffuses heat uniformly across the base, preventing scorching.'
-  },
-  {
-    term: 'Thalcha',
-    tamilTerm: 'தால்ச்சா',
-    phonetic: 'Thaal-chaa',
-    definition: 'A slow-cooked sour and spicy gravy crafted with chana dal, country brinjals, bottle gourd, and tamarind.',
-    culturalNote: 'The indispensable companion to Dindigul biryani — cuts through rich fats.'
-  },
-  {
-    term: 'Ustad',
-    tamilTerm: 'உஸ்தாத்',
-    phonetic: 'Oos-thaadh',
-    definition: 'Master biryani culinary artisan who oversees the hearth and knows the exact second the handi is done by the sound of the steam simmer.',
-    culturalNote: 'Decades of apprenticeships pass down secret masala proportions.'
-  },
-  {
-    term: 'Kaima',
-    tamilTerm: 'கைமா அரிசி',
-    phonetic: 'Kai-maa',
-    definition: 'Historical regional Tamil name for tiny fragrant Samba rice varieties cultivated in South India.',
-    culturalNote: 'Prized over all other grains for weddings and royal banquets.'
-  }
-];
+import React, { useEffect, useState } from 'react';
+import { BookOpen, Search, X } from 'lucide-react';
+import {
+  CULINARY_GLOSSARY,
+  GlossaryTerm,
+  searchGlossaryTerms
+} from '../lib/glossaryData';
 
 export default function BiryaniGlossaryModal() {
   const [isOpen, setIsOpen] = useState(false);
-  const [activeTerm, setActiveTerm] = useState<GlossaryTerm>(TERMS[0]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeTerm, setActiveTerm] = useState<GlossaryTerm>(CULINARY_GLOSSARY[0]);
+
+  const filteredTerms = searchGlossaryTerms(searchQuery);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen]);
 
   return (
     <>
       <button
+        type="button"
         onClick={() => setIsOpen(true)}
         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-charcoal-near border border-cream/20 text-cream/70 hover:text-cream text-xs font-medium transition"
       >
@@ -71,10 +36,17 @@ export default function BiryaniGlossaryModal() {
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 bg-charcoal-pure/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Tamil culinary glossary"
+          className="fixed inset-0 z-50 bg-charcoal-pure/85 backdrop-blur-md flex items-center justify-center p-4"
+        >
           <div className="bg-charcoal-deep border border-gold/40 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[85vh] flex flex-col">
             <button
+              type="button"
               onClick={() => setIsOpen(false)}
+              aria-label="Close culinary glossary"
               className="absolute top-5 right-5 text-cream/40 hover:text-cream"
             >
               <X className="w-5 h-5" />
@@ -87,29 +59,55 @@ export default function BiryaniGlossaryModal() {
             <h3 className="text-2xl font-serif text-cream font-bold mb-2">
               The Sambaleaf Heritage Glossary
             </h3>
-            <p className="text-xs text-cream/70 mb-6">
+            <p className="text-xs text-cream/70 mb-4">
               Learn the authentic Tamil culinary terms that define genuine Dindigul-style biryani craft.
             </p>
+
+            <div className="relative mb-5">
+              <Search className="w-4 h-4 text-cream/40 absolute left-3 top-2.5" />
+              <input
+                type="text"
+                aria-label="Search culinary glossary terms"
+                value={searchQuery}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSearchQuery(val);
+                  const matches = searchGlossaryTerms(val);
+                  if (matches.length > 0 && !matches.some((m) => m.term === activeTerm.term)) {
+                    setActiveTerm(matches[0]);
+                  }
+                }}
+                placeholder="Filter terms (e.g. Dum, Thalcha, Ustad)..."
+                className="w-full bg-charcoal-near border border-cream/15 rounded-xl pl-9 pr-3 py-2 text-xs text-cream placeholder-cream/40 focus:outline-none focus:border-gold"
+              />
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 overflow-y-auto pr-1">
               {/* Term List */}
               <div className="sm:col-span-5 space-y-2">
-                {TERMS.map((t) => (
-                  <button
-                    key={t.term}
-                    onClick={() => setActiveTerm(t)}
-                    className={`w-full text-left p-3 rounded-xl border text-xs transition-all ${
-                      activeTerm.term === t.term
-                        ? 'bg-charcoal-near border-gold text-cream font-bold shadow'
-                        : 'bg-charcoal-pure/50 border-cream/10 text-cream/70 hover:border-cream/20'
-                    }`}
-                  >
-                    <div className="flex justify-between items-center">
-                      <span className="font-serif">{t.term}</span>
-                      <span className="text-[10px] font-tamil text-gold">{t.tamilTerm}</span>
-                    </div>
-                  </button>
-                ))}
+                {filteredTerms.length === 0 ? (
+                  <p className="text-xs text-cream/50 p-3 bg-charcoal-pure/40 rounded-xl border border-cream/10">
+                    No matching heritage terms.
+                  </p>
+                ) : (
+                  filteredTerms.map((t) => (
+                    <button
+                      key={t.term}
+                      type="button"
+                      onClick={() => setActiveTerm(t)}
+                      className={`w-full text-left p-3 rounded-xl border text-xs transition-all ${
+                        activeTerm.term === t.term
+                          ? 'bg-charcoal-near border-gold text-cream font-bold shadow'
+                          : 'bg-charcoal-pure/50 border-cream/10 text-cream/70 hover:border-cream/20'
+                      }`}
+                    >
+                      <div className="flex justify-between items-center">
+                        <span className="font-serif">{t.term}</span>
+                        <span className="text-[10px] font-tamil text-gold">{t.tamilTerm}</span>
+                      </div>
+                    </button>
+                  ))
+                )}
               </div>
 
               {/* Term Detail */}
