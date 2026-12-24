@@ -165,6 +165,22 @@ describe('WhatsApp Instant Ordering Protocol', () => {
     expect(url).toContain('https://wa.me/919876543210');
     expect(url).toContain('Chicken%20Biryani');
   });
+  test('encodes Tamil dish names, totals, and special characters cleanly', () => {
+    const url = generateWhatsAppOrderUrl('919876543210', {
+      dish: 'Mutton Biryani',
+      tamilName: 'மட்டன் பிரியாணி',
+      qty: 3,
+      accompaniments: 'Raitha + Thalcha',
+      estimatedTotalINR: 1080,
+      name: 'Arun & Co',
+      address: '42/1 Kovai Rd, Karur',
+      notes: 'Extra banana leaves'
+    });
+    expect(url).toContain(encodeURIComponent('மட்டன் பிரியாணி'));
+    expect(url).toContain(encodeURIComponent('Arun & Co'));
+    expect(url).toContain(encodeURIComponent('Extra banana leaves'));
+    expect(url).toContain('1%2C080');
+  });
 });
 
 // Coupons & Discount Engine
