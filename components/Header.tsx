@@ -26,15 +26,15 @@ export default function Header() {
   }, []);
 
   const navLinks = [
-    { name: 'HOME', href: '#hero' },
-    { name: 'OUR STORY', href: '#story' },
-    { name: 'THE MENU', href: '#menu' },
-    { name: 'OUR BIRYANI', href: '#biryani' },
-    { name: 'THE PROCESS', href: '#process' },
-    { name: 'HALAL', href: '#halal' },
-    { name: 'DELIVERY', href: '#delivery' },
+    { name: 'HOME', href: '/#hero' },
+    { name: 'OUR STORY', href: '/#story' },
+    { name: 'THE MENU', href: '/#menu' },
+    { name: 'OUR BIRYANI', href: '/#biryani' },
+    { name: 'THE PROCESS', href: '/#process' },
+    { name: 'HALAL', href: '/#halal' },
+    { name: 'DELIVERY', href: '/#delivery' },
     { name: 'TRACK ORDER', href: '/track' },
-    { name: 'CONTACT', href: '#contact' },
+    { name: 'CONTACT', href: '/#contact' },
   ];
 
   return (
@@ -48,7 +48,7 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         {/* Left: Brand Wordmark */}
         <Link
-          href="#hero"
+          href="/#hero"
           className="group flex items-center space-x-3 focus:outline-none focus:ring-1 focus:ring-gold-soft/40 rounded-sm"
         >
           {/* Logo Mark: Stylized Brass Leaf Icon */}
@@ -130,7 +130,7 @@ export default function Header() {
 
           {/* Main CTA */}
           <Link
-            href="#order-builder"
+            href="/#order-builder"
             className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-sm bg-gradient-to-r from-gold-brass via-terracotta-warm to-gold-turmeric text-charcoal-near font-body font-semibold text-xs tracking-[0.18em] uppercase hover:brightness-110 active:scale-95 transition-all duration-200 shadow-lg shadow-gold-brass/20"
           >
             ORDER NOW
@@ -181,7 +181,7 @@ export default function Header() {
 
           <div className="mt-8 pt-4 space-y-3">
             <Link
-              href="#order-builder"
+              href="/#order-builder"
               onClick={() => setMobileMenuOpen(false)}
               className="w-full inline-flex items-center justify-center py-3.5 rounded-sm bg-gradient-to-r from-gold-brass via-terracotta to-gold-turmeric text-charcoal-near font-semibold text-xs tracking-[0.2em] uppercase shadow-lg shadow-gold-brass/20"
             >

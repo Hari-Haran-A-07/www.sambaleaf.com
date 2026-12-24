@@ -55,32 +55,32 @@ export default function Footer() {
             </span>
             <ul className="space-y-3 font-body text-xs tracking-wider uppercase text-cream/70">
               <li>
-                <Link href="#hero" className="hover:text-gold-soft transition-colors">
+                <Link href="/#hero" className="hover:text-gold-soft transition-colors">
                   HOME
                 </Link>
               </li>
               <li>
-                <Link href="#story" className="hover:text-gold-soft transition-colors">
+                <Link href="/#story" className="hover:text-gold-soft transition-colors">
                   OUR STORY
                 </Link>
               </li>
               <li>
-                <Link href="#menu" className="hover:text-gold-soft transition-colors">
+                <Link href="/#menu" className="hover:text-gold-soft transition-colors">
                   THE FOUR-DISH MENU
                 </Link>
               </li>
               <li>
-                <Link href="#biryani" className="hover:text-gold-soft transition-colors">
+                <Link href="/#biryani" className="hover:text-gold-soft transition-colors">
                   OUR BIRYANI
                 </Link>
               </li>
               <li>
-                <Link href="#process" className="hover:text-gold-soft transition-colors">
+                <Link href="/#process" className="hover:text-gold-soft transition-colors">
                   THE DINDIGUL PROCESS
                 </Link>
               </li>
               <li>
-                <Link href="#halal" className="hover:text-gold-soft transition-colors">
+                <Link href="/#halal" className="hover:text-gold-soft transition-colors">
                   HALAL COMMITMENT
                 </Link>
               </li>
@@ -100,7 +100,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="#delivery" className="hover:text-gold-soft transition-colors">
+                <Link href="/#delivery" className="hover:text-gold-soft transition-colors">
                   KARUR DELIVERY
                 </Link>
               </li>
