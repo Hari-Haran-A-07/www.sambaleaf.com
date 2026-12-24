@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import { Calculator, Users, Utensils, Leaf, Check, MessageSquare } from 'lucide-react';
 import { formatINR } from '../lib/formatters';
 import { calculateFeastEstimate, MeatPreference } from '../lib/catering';
+import { SITE_CONFIG } from '../lib/siteConfig';
+import { trackEvent } from '../lib/analytics';
 
 export default function FeastCalculator() {
   const [guests, setGuests] = useState<number>(20);
@@ -22,8 +24,20 @@ export default function FeastCalculator() {
   } = calculateFeastEstimate(guests, meatPreference);
 
   const handleWhatsAppQuote = () => {
-    const text = `வணக்கம் SAMBALEAF Team! I would like a bulk catering quote for ${guests} guests (%0AMeat: ${meatPreference}%0AEstimated Portions: ${chickenPortions} Chicken, ${muttonPortions} Mutton%0AEstimated Rice: ${rawRiceKg}kg Seeraga Samba%0AEstimated Quote: ${formatINR(discountedCost)}). Please share booking availability!`;
-    window.open(`https://wa.me/919876543210?text=${text}`, '_blank');
+    trackEvent('initiate_whatsapp_order', {
+      source: 'feast_calculator',
+      guests,
+      meatPreference,
+      estimatedQuote: discountedCost
+    });
+    const text = encodeURIComponent(
+      `வணக்கம் SAMBALEAF Team! I would like a bulk catering quote for ${guests} guests:\n` +
+        `Meat: ${meatPreference}\n` +
+        `Estimated Portions: ${chickenPortions} Chicken, ${muttonPortions} Mutton\n` +
+        `Estimated Rice: ${rawRiceKg}kg Seeraga Samba\n` +
+        `Estimated Quote: ${formatINR(discountedCost)}\n\nPlease share booking availability!`
+    );
+    window.open(`https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${text}`, '_blank');
   };
 
   return (

@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { Users, Utensils, ArrowLeft, Check, Sparkles, PhoneCall, Calendar } from 'lucide-react';
 import { formatINR } from '../../lib/formatters';
 import { CATERING_PACKAGES, CateringPackage, calculatePackageEstimate } from '../../lib/catering';
+import { SITE_CONFIG } from '../../lib/siteConfig';
+import { sanitizeText } from '../../lib/validation';
+import { trackEvent } from '../../lib/analytics';
 
 export default function CateringPage() {
   const [selectedPkg, setSelectedPkg] = useState<CateringPackage>(CATERING_PACKAGES[1]);
@@ -22,8 +25,23 @@ export default function CateringPage() {
   };
 
   const handleWhatsAppBooking = () => {
-    const text = `🎉 *SAMBALEAF CATERING RESERVATION (KARUR)*%0A%0A*Package:* ${selectedPkg.name}%0A*Guests:* ${effectiveGuests} Persons%0A*Estimated Total:* ${formatINR(totalEstimate)}%0A*Event Date:* ${eventDate || 'To be decided'}%0A*Venue Area:* ${venue}%0A%0APlease confirm date availability and delivery logistics!`;
-    window.open(`https://wa.me/919876543210?text=${text}`, '_blank');
+    const cleanVenue = sanitizeText(venue, 120) || 'Karur City';
+    trackEvent('initiate_whatsapp_order', {
+      source: 'catering_portal',
+      packageId: selectedPkg.id,
+      guests: effectiveGuests,
+      totalEstimate
+    });
+    const text = encodeURIComponent(
+      `🎉 *SAMBALEAF CATERING RESERVATION (KARUR)*\n\n` +
+        `*Package:* ${selectedPkg.name}\n` +
+        `*Guests:* ${effectiveGuests} Persons\n` +
+        `*Estimated Total:* ${formatINR(totalEstimate)}\n` +
+        `*Event Date:* ${eventDate || 'To be decided'}\n` +
+        `*Venue Area:* ${cleanVenue}\n\n` +
+        `Please confirm date availability and delivery logistics!`
+    );
+    window.open(`https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${text}`, '_blank');
   };
 
   return (

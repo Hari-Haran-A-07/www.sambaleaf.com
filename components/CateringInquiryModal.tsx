@@ -2,6 +2,9 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Users, Send, X, ShieldCheck, ArrowRight } from "lucide-react";
+import { SITE_CONFIG } from "../lib/siteConfig";
+import { sanitizeText } from "../lib/validation";
+import { trackEvent } from "../lib/analytics";
 
 export default function CateringInquiryModal() {
   const [open, setOpen] = useState(false);
@@ -10,8 +13,15 @@ export default function CateringInquiryModal() {
 
   const sendInquiry = (e: React.FormEvent) => {
     e.preventDefault();
-    const msg = encodeURIComponent(`*SAMBALEAF — BULK DUM HANDI INQUIRY (KARUR)*\n\n*Event:* ${eventType}\n*Portions:* ${portions} Portions\n*Dish:* Authentic Seeraga Samba Dum Biryani Handi (100% Halal)\n\nPlease contact me with catering availability and details.`);
-    window.open(`https://wa.me/919876543210?text=${msg}`, "_blank");
+    const cleanEvent = sanitizeText(eventType, 80) || "Family Gathering";
+    trackEvent("initiate_whatsapp_order", {
+      source: "catering_modal",
+      portions
+    });
+    const msg = encodeURIComponent(
+      `*SAMBALEAF — BULK DUM HANDI INQUIRY (KARUR)*\n\n*Event:* ${cleanEvent}\n*Portions:* ${portions} Portions\n*Dish:* Authentic Seeraga Samba Dum Biryani Handi (100% Halal)\n\nPlease contact me with catering availability and details.`
+    );
+    window.open(`https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${msg}`, "_blank");
     setOpen(false);
   };
 
