@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import confetti from 'canvas-confetti';
 import { useStore } from '../lib/store';
+import { generateWhatsAppOrderUrl } from '../lib/whatsapp';
+import { trackEvent } from '../lib/analytics';
 import {
   Flame,
   Plus,
@@ -32,6 +34,11 @@ export default function OrderBuilder() {
   const estimatedTotal = unitPrice * quantity;
 
   const handleAddToCart = () => {
+    trackEvent('add_to_cart', {
+      source: 'order_builder',
+      dishId: selectedBiryani,
+      quantity
+    });
     addToCart({
       menuItemId: selectedBiryani,
       quantity,
@@ -60,18 +67,22 @@ export default function OrderBuilder() {
     if (thalcha) accompanimentsList.push('Thalcha');
     const accompanimentsStr = accompanimentsList.length > 0 ? accompanimentsList.join(' + ') : 'None';
 
-    const message = encodeURIComponent(
-      `*SAMBALEAF — NEW ORDER INQUIRY (KARUR)*\n\n` +
-      `*Dish:* ${selectedItem.name} (${selectedItem.tamilName})\n` +
-      `*Quantity:* ${quantity} Portion(s)\n` +
-      `*Accompaniments:* ${accompanimentsStr}\n` +
-      (customerName ? `*Customer Name:* ${customerName}\n` : '') +
-      (customerAddress ? `*Delivery Location in Karur:* ${customerAddress}\n` : '') +
-      `*Dietary:* 100% Halal Certified\n\n` +
-      `Please confirm the order availability and delivery estimate. Thank you!`
-    );
+    trackEvent('initiate_whatsapp_order', {
+      source: 'order_builder',
+      dishId: selectedBiryani,
+      quantity,
+      estimatedTotal
+    });
 
-    const whatsappUrl = `https://wa.me/${kitchenSettings.whatsappPlaceholder}?text=${message}`;
+    const whatsappUrl = generateWhatsAppOrderUrl(kitchenSettings.whatsappPlaceholder, {
+      dish: selectedItem.name,
+      tamilName: selectedItem.tamilName,
+      qty: quantity,
+      accompaniments: accompanimentsStr,
+      estimatedTotalINR: estimatedTotal,
+      name: customerName,
+      address: customerAddress
+    });
     setOrderPlaced(true);
     window.open(whatsappUrl, '_blank');
   };
