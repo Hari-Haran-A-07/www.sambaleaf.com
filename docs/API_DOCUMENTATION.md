@@ -14,8 +14,8 @@ Returns process uptime, Node.js runtime stats, memory usage, and operational sta
 {
   "status": "healthy",
   "service": "sambaleaf-web",
-  "version": "2.3.0",
-  "timestamp": "2026-12-15T16:00:00.000Z",
+  "version": "2.4.0",
+  "timestamp": "2026-12-24T18:00:00.000Z",
   "uptime": {
     "seconds": 3600,
     "formatted": "60m 0s"
@@ -51,8 +51,9 @@ Returns the active menu items, prices, spice notes, and accompaniments.
 ```json
 {
   "success": true,
-  "count": 4,
-  "items": [
+  "total": 4,
+  "kitchen": "Karur Woodfire Central Hearth",
+  "data": [
     {
       "id": "chicken-biryani",
       "name": "Chicken Biryani",
