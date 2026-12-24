@@ -17,11 +17,23 @@ export const CURRENCIES: Record<CurrencyCode, CurrencyConfig> = {
   SAR: { code: 'SAR', symbol: 'SAR ', name: 'Saudi Riyal', exchangeRateToINR: 22.5 }
 };
 
-export function convertFromINR(amountINR: number, targetCurrency: CurrencyCode): { formatted: string; raw: number } {
+export function isSupportedCurrency(code: string): code is CurrencyCode {
+  return Object.prototype.hasOwnProperty.call(CURRENCIES, code);
+}
+
+export function getSupportedCurrencies(): CurrencyConfig[] {
+  return Object.values(CURRENCIES);
+}
+
+export function convertFromINR(
+  amountINR: number,
+  targetCurrency: CurrencyCode
+): { formatted: string; raw: number } {
+  const safeAmount = Number.isFinite(amountINR) ? Math.max(0, amountINR) : 0;
   const config = CURRENCIES[targetCurrency] || CURRENCIES.INR;
-  if (targetCurrency === 'INR') {
-    return { formatted: `₹${amountINR}`, raw: amountINR };
+  if (config.code === 'INR') {
+    return { formatted: `₹${safeAmount}`, raw: safeAmount };
   }
-  const converted = +(amountINR / config.exchangeRateToINR).toFixed(2);
+  const converted = +(safeAmount / config.exchangeRateToINR).toFixed(2);
   return { formatted: `${config.symbol}${converted}`, raw: converted };
 }
