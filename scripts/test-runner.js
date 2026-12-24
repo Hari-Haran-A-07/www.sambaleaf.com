@@ -78,8 +78,7 @@ global.expect = function (actual) {
 console.log('\x1b[1m\x1b[33m⚡ Starting SAMBA LEAF Automated Quality & Integration Test Suite...\x1b[0m');
 
 // Formatters validation
-require('../lib/formatters');
-const { formatINR, formatPortion } = require('../lib/formatters');
+const { formatINR, formatPortion, clampQuantity, formatDurationMinutes } = require('../lib/formatters');
 describe('Core Currency & Portion Formatters', () => {
   test('formats INR prices correctly', () => {
     expect(formatINR(280)).toContain('280');
@@ -90,6 +89,13 @@ describe('Core Currency & Portion Formatters', () => {
   });
   test('formats plural portions', () => {
     expect(formatPortion(3)).toBe('3 Portions');
+  });
+  test('clamps order quantities and formats preparation durations', () => {
+    expect(clampQuantity(0)).toBe(1);
+    expect(clampQuantity(999)).toBe(200);
+    expect(clampQuantity(4.6)).toBe(5);
+    expect(formatDurationMinutes(25)).toBe('25 mins');
+    expect(formatDurationMinutes(90)).toBe('1h 30m');
   });
 });
 
@@ -229,7 +235,7 @@ describe('Royal Dum VIP Loyalty Rewards', () => {
 });
 
 // Currency Conversion Engine
-const { convertFromINR } = require('../lib/currency');
+const { convertFromINR, isSupportedCurrency, getSupportedCurrencies } = require('../lib/currency');
 describe('Multi-Currency Converter for NRI Gifting', () => {
   test('returns standard INR formatting for domestic orders', () => {
     const res = convertFromINR(500, 'INR');
@@ -240,6 +246,11 @@ describe('Multi-Currency Converter for NRI Gifting', () => {
     const usd = convertFromINR(845, 'USD'); // 845 / 84.5 = 10
     expect(usd.raw).toBe(10);
     expect(usd.formatted).toContain('$10');
+  });
+  test('validates supported currencies and lists all 7 options', () => {
+    expect(isSupportedCurrency('AED')).toBe(true);
+    expect(isSupportedCurrency('XYZ')).toBe(false);
+    expect(getSupportedCurrencies().length).toBe(7);
   });
 });
 
