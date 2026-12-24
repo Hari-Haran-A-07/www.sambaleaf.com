@@ -255,7 +255,13 @@ describe('Multi-Currency Converter for NRI Gifting', () => {
 });
 
 // Karur Delivery Radius & Zone Engine
-const { getDeliveryZone, isWithinDeliveryCoverage, calculateDeliveryFee } = require('../lib/deliveryZones');
+const {
+  getDeliveryZone,
+  isWithinDeliveryCoverage,
+  calculateDeliveryFee,
+  listAllZones,
+  findDeliveryZone
+} = require('../lib/deliveryZones');
 describe('Karur Hyperlocal Delivery Engine', () => {
   test('identifies central Karur postal zones correctly', () => {
     const zone = getDeliveryZone('639002');
@@ -276,6 +282,15 @@ describe('Karur Hyperlocal Delivery Engine', () => {
   test('correctly flags unserviced pincodes', () => {
     expect(isWithinDeliveryCoverage('999999')).toBe(false);
     expect(getDeliveryZone('999999')).toBe(null);
+  });
+  test('lists sorted Karur zones and matches neighborhood names', () => {
+    const zones = listAllZones();
+    expect(zones.length).toBe(5);
+    expect(zones[0].pincode).toBe('639001');
+    const byName = findDeliveryZone('Thanthonimalai');
+    expect(byName !== null).toBe(true);
+    expect(byName.pincode).toBe('639005');
+    expect(findDeliveryZone('Chennai')).toBe(null);
   });
 });
 
