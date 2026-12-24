@@ -1,3 +1,5 @@
+import { SITE_CONFIG } from './siteConfig';
+
 export interface SeoConfig {
   title: string;
   description: string;
@@ -7,10 +9,10 @@ export interface SeoConfig {
 }
 
 export const DEFAULT_SEO: SeoConfig = {
-  title: 'SAMBALEAF | Authentic Dindigul-Style Seeraga Samba Biryani in Karur',
+  title: `${SITE_CONFIG.brandName} | Authentic Dindigul-Style Seeraga Samba Biryani in Karur`,
   description: 'Hand-crafted Dindigul Seeraga Samba Chicken and Mutton Biryani in Karur, Tamil Nadu. Sealed in woodfire copper handis, 100% Halal certified.',
-  canonicalUrl: 'https://sambaleaf.com',
-  ogImage: 'https://sambaleaf.com/images/chicken-biryani.jpg',
+  canonicalUrl: SITE_CONFIG.siteUrl,
+  ogImage: `${SITE_CONFIG.siteUrl}/images/chicken-biryani.jpg`,
   locale: 'en_IN'
 };
 
@@ -76,42 +78,42 @@ export function generateStructuredRestaurantJson() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Restaurant',
-    name: 'SAMBALEAF',
+    name: SITE_CONFIG.brandName,
     image: [
-      'https://sambaleaf.com/images/chicken-biryani.jpg',
-      'https://sambaleaf.com/images/mutton-biryani.jpg'
+      `${SITE_CONFIG.siteUrl}/images/chicken-biryani.jpg`,
+      `${SITE_CONFIG.siteUrl}/images/mutton-biryani.jpg`
     ],
-    '@id': 'https://sambaleaf.com/#restaurant',
-    url: 'https://sambaleaf.com',
-    telephone: '+919442188320',
+    '@id': `${SITE_CONFIG.siteUrl}/#restaurant`,
+    url: SITE_CONFIG.siteUrl,
+    telephone: SITE_CONFIG.contact.hotlineTel,
     priceRange: '₹₹',
-    menu: 'https://sambaleaf.com/#menu',
+    menu: `${SITE_CONFIG.siteUrl}/#menu`,
     servesCuisine: ['Dindigul Biryani', 'South Indian', 'Tamil Traditional'],
     address: {
       '@type': 'PostalAddress',
-      streetAddress: '42/1 Kovai Road, Near Light House Corner',
-      addressLocality: 'Karur',
-      postalCode: '639002',
-      addressRegion: 'Tamil Nadu',
-      addressCountry: 'IN'
+      streetAddress: SITE_CONFIG.address.street,
+      addressLocality: SITE_CONFIG.address.city,
+      postalCode: SITE_CONFIG.address.postalCode,
+      addressRegion: SITE_CONFIG.address.state,
+      addressCountry: SITE_CONFIG.address.country
     },
     geo: {
       '@type': 'GeoCoordinates',
-      latitude: 10.9574,
-      longitude: 78.0805
+      latitude: SITE_CONFIG.geo.latitude,
+      longitude: SITE_CONFIG.geo.longitude
     },
     openingHoursSpecification: [
       {
         '@type': 'OpeningHoursSpecification',
         dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-        opens: '11:30',
-        closes: '15:30'
+        opens: SITE_CONFIG.hours.lunch.opens,
+        closes: SITE_CONFIG.hours.lunch.closes
       },
       {
         '@type': 'OpeningHoursSpecification',
         dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-        opens: '18:30',
-        closes: '22:30'
+        opens: SITE_CONFIG.hours.dinner.opens,
+        closes: SITE_CONFIG.hours.dinner.closes
       }
     ],
     aggregateRating: {

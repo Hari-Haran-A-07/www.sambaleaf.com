@@ -1,11 +1,12 @@
 ﻿import { MetadataRoute } from 'next';
+import { SITE_CONFIG } from '../lib/siteConfig';
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: '*',
-      allow: '/',
+      allow: '/'
     },
-    sitemap: 'https://sambaleaf.com/sitemap.xml',
+    sitemap: `${SITE_CONFIG.siteUrl}/sitemap.xml`
   };
 }

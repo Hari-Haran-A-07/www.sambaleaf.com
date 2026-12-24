@@ -1,7 +1,8 @@
 import { MetadataRoute } from 'next';
+import { SITE_CONFIG } from '../lib/siteConfig';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://sambaleaf.com';
+  const baseUrl = SITE_CONFIG.siteUrl;
   const lastModified = new Date();
 
   return [
