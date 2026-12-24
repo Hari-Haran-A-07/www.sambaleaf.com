@@ -162,7 +162,7 @@ describe('WhatsApp Instant Ordering Protocol', () => {
 });
 
 // Coupons & Discount Engine
-const { validateCoupon } = require('../lib/coupons');
+const { validateCoupon, getCouponByCode, getBestCoupon } = require('../lib/coupons');
 describe('Promotions & Coupon Engine', () => {
   test('validates SAMBAFIRST 15% discount on qualifying orders', () => {
     const res = validateCoupon('SAMBAFIRST', 600);
@@ -176,6 +176,18 @@ describe('Promotions & Coupon Engine', () => {
   test('rejects unrecognized coupon codes', () => {
     const res = validateCoupon('RANDOM123', 1000);
     expect(res.valid).toBe(false);
+  });
+  test('looks up coupons case-insensitively and picks highest-saving promo', () => {
+    const coupon = getCouponByCode('  sambafirst ');
+    expect(coupon !== undefined).toBe(true);
+    expect(coupon.discountValue).toBe(15);
+
+    const best600 = getBestCoupon(600); // SAMBAFIRST gives 90 vs DINDIGULDUM 50
+    expect(best600 !== null).toBe(true);
+    expect(best600.coupon.code).toBe('SAMBAFIRST');
+    expect(best600.discount).toBe(90);
+
+    expect(getBestCoupon(100)).toBe(null); // Below all thresholds
   });
 });
 
