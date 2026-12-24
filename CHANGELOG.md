@@ -1,6 +1,22 @@
 # Changelog
 All notable changes to SAMBALEAF are documented in this file.
 
+## [2.4.0] - 2026-12-24 — Tamil Localization Recovery, Modular Heritage & Release Readiness
+### Fixed & Improved
+- **Tamil Localization Integrity**: Decoded corrupted UTF-8 strings across `LanguageToggle` (`தமிழ்`) and `lib/translations/ta.ts`.
+- **Cross-Route Header & Footer Navigation**: Updated section anchor hrefs to root-relative `/#...` links for seamless navigation from `/track`, `/catering`, `/heritage`, `/halal`, and `/sustainability`.
+- **Persistent Accessibility & Currency Preferences**: Stored text-scale, high-contrast mode, and NRI display currency in TTL storage (`lib/storage.ts`) with keyboard `Escape` support.
+- **Safe WhatsApp Encoding & Review Ingestion**: Replaced raw `%0A` strings with `encodeURIComponent` across `OrderBuilder`, `FeastCalculator`, `CateringInquiryModal`, `/catering`, and `FeedbackModal`; connected `CustomerReviews` submission modal to `POST /api/reviews`.
+
+### Added
+- **Site Configuration (`lib/siteConfig.ts`)**: Single source of truth for brand details, hotline, WhatsApp number, Karur coordinates, and dining hours.
+- **Unified Order Pricing (`lib/orderPricing.ts`) & Coupon Optimization (`lib/coupons.ts`)**: Server-side pricing pipeline (`calculateOrderPricing`) and `getBestCoupon` savings recommender.
+- **Currency & Duration Utilities (`lib/currency.ts`, `lib/formatters.ts`)**: Added `isSupportedCurrency`, `getSupportedCurrencies`, `clampQuantity`, and `formatDurationMinutes`.
+- **Karur Zone Search (`lib/deliveryZones.ts`)**: Added `listAllZones`, `findDeliveryZone`, and quick pincode chips in `DeliveryRadiusChecker`.
+- **Heritage Data Libraries (`lib/diningRitual.ts`, `lib/glossaryData.ts`, `lib/provenanceData.ts`, `lib/pairingsData.ts`)**: Extracted structured cultural catalogs with glossary search and category filters.
+- **Web Vitals Budget Monitor (`lib/performance.ts`)**: Added LCP observer, metric buffer, and `getWebVitalsBudgetStatus`.
+- **Expanded Automated Test Suite**: Expanded `scripts/test-runner.js` from 50 to 62 passing tests (`npm test`).
+
 ## [2.3.0] - 2026-12-15 — Store Persistence, Modular Catalogs & Quality Assurance
 ### Fixed & Improved
 - **Kitchen Ticket (KOT) Accuracy**: Fixed sample item unit-price multiplication (`280` per unit) and stabilized token ID generation in `KitchenTicketModal`.
