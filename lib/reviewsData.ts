@@ -84,9 +84,12 @@ export function getAverageRating(): { score: number; totalCount: number; satisfa
 
 export type ReviewDishFilter = 'all' | 'mutton' | 'chicken';
 
-export function filterReviews(filter: ReviewDishFilter = 'all'): Review[] {
-  if (filter === 'all') return REVIEWS_DATA;
-  return REVIEWS_DATA.filter((r) => r.orderItem.toLowerCase().includes(filter));
+export function filterReviews(
+  filter: ReviewDishFilter = 'all',
+  reviewsList: Review[] = REVIEWS_DATA
+): Review[] {
+  if (filter === 'all') return reviewsList;
+  return reviewsList.filter((r) => r.orderItem.toLowerCase().includes(filter));
 }
 
 export function getRatingDistribution(): Record<1 | 2 | 3 | 4 | 5, number> {

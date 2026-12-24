@@ -1,15 +1,78 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Star, ShieldCheck, Heart, MessageSquarePlus, MapPin } from 'lucide-react';
-import { REVIEWS_DATA, filterReviews, getAverageRating, ReviewDishFilter } from '../lib/reviewsData';
+import { Star, ShieldCheck, MessageSquarePlus, MapPin, CheckCircle2, X } from 'lucide-react';
+import {
+  REVIEWS_DATA,
+  Review,
+  filterReviews,
+  getAverageRating,
+  ReviewDishFilter
+} from '../lib/reviewsData';
+import { isValidName, sanitizeText } from '../lib/validation';
 
 export default function CustomerReviews() {
+  const [reviews, setReviews] = useState<Review[]>(REVIEWS_DATA);
   const [filter, setFilter] = useState<ReviewDishFilter>('all');
   const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const [patronName, setPatronName] = useState('');
+  const [reviewDish, setReviewDish] = useState('Mutton Biryani');
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittedNotice, setSubmittedNotice] = useState(false);
+
   const { score, satisfactionRate } = getAverageRating();
 
-  const filtered = filterReviews(filter);
+  const filtered = filterReviews(filter, reviews);
+
+  const handleSubmitReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanedName = sanitizeText(patronName, 80);
+    const cleanedComment = sanitizeText(reviewComment, 500);
+
+    if (!isValidName(cleanedName)) {
+      setSubmitError('Please enter your name (at least 2 characters).');
+      return;
+    }
+    if (cleanedComment.length < 5) {
+      setSubmitError('Please share at least 5 characters about your meal.');
+      return;
+    }
+
+    setSubmitError(null);
+    setIsSubmitting(true);
+    try {
+      const response = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          patronName: cleanedName,
+          rating: reviewRating,
+          dish: reviewDish,
+          comment: cleanedComment
+        })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        setSubmitError(data.error || 'Could not submit review right now.');
+        return;
+      }
+
+      if (data.review) {
+        setReviews((prev) => [data.review, ...prev]);
+      }
+      setSubmittedNotice(true);
+      setPatronName('');
+      setReviewComment('');
+      setReviewRating(5);
+    } catch {
+      setSubmitError('Network issue while sending your review. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <section className="py-20 bg-charcoal-pure border-t border-cream/10 relative overflow-hidden">
@@ -62,7 +125,7 @@ export default function CustomerReviews() {
                   : 'bg-charcoal-deep text-cream/70 hover:text-cream border border-cream/10'
               }`}
             >
-              All Feedback ({REVIEWS_DATA.length})
+              All Feedback ({reviews.length})
             </button>
             <button
               onClick={() => setFilter('mutton')}
@@ -150,34 +213,126 @@ export default function CustomerReviews() {
 
         {/* Modal for Experience Sharing */}
         {showSubmitModal && (
-          <div className="fixed inset-0 z-50 bg-charcoal-pure/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Submit customer review"
+            className="fixed inset-0 z-50 bg-charcoal-pure/80 backdrop-blur-sm flex items-center justify-center p-4"
+          >
             <div className="bg-charcoal-deep border border-gold/30 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
-              <h3 className="text-xl font-serif text-cream font-bold mb-2">We Value Your Words</h3>
-              <p className="text-xs text-cream/70 mb-4">
-                Tell us about the aroma, texture, and taste of your Sambaleaf Dum experience.
-              </p>
-              <textarea
-                placeholder="How was the Seeraga Samba grain texture? Was the dum spice balanced?"
-                rows={4}
-                className="w-full bg-charcoal-near border border-cream/20 rounded-xl p-3 text-sm text-cream placeholder-cream/40 focus:outline-none focus:border-gold mb-4"
-              />
-              <div className="flex justify-end gap-3">
-                <button
-                  onClick={() => setShowSubmitModal(false)}
-                  className="px-4 py-2 rounded-xl text-xs text-cream/60 hover:text-cream"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={() => {
-                    alert('Nandri! Your review has been submitted for verification.');
-                    setShowSubmitModal(false);
-                  }}
-                  className="px-5 py-2 rounded-xl text-xs font-bold bg-gold text-charcoal-pure hover:bg-gold-light"
-                >
-                  Submit Review
-                </button>
-              </div>
+              <button
+                type="button"
+                aria-label="Close review modal"
+                onClick={() => {
+                  setShowSubmitModal(false);
+                  setSubmitError(null);
+                  setSubmittedNotice(false);
+                }}
+                className="absolute top-4 right-4 text-cream/40 hover:text-cream"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              {submittedNotice ? (
+                <div className="text-center py-6">
+                  <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto mb-3" />
+                  <h3 className="text-xl font-serif text-cream font-bold mb-1">Nandri! Review Received</h3>
+                  <p className="text-xs text-cream/70 mb-5">
+                    Your experience has been added to our Karur guest wall for publication.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowSubmitModal(false);
+                      setSubmittedNotice(false);
+                    }}
+                    className="px-5 py-2 rounded-xl text-xs font-bold bg-gold text-charcoal-pure hover:bg-gold-light"
+                  >
+                    Done
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmitReview} className="space-y-4">
+                  <div>
+                    <h3 className="text-xl font-serif text-cream font-bold mb-1">We Value Your Words</h3>
+                    <p className="text-xs text-cream/70">
+                      Tell us about the aroma, texture, and taste of your Sambaleaf Dum experience.
+                    </p>
+                  </div>
+
+                  <input
+                    type="text"
+                    required
+                    value={patronName}
+                    onChange={(e) => setPatronName(e.target.value)}
+                    placeholder="Your Name (e.g. Anand S)"
+                    aria-label="Your Name"
+                    className="w-full bg-charcoal-near border border-cream/20 rounded-xl px-3.5 py-2.5 text-xs text-cream placeholder-cream/40 focus:outline-none focus:border-gold"
+                  />
+
+                  <div className="flex items-center justify-between gap-3">
+                    <select
+                      aria-label="Ordered Dish"
+                      value={reviewDish}
+                      onChange={(e) => setReviewDish(e.target.value)}
+                      className="flex-1 bg-charcoal-near border border-cream/20 rounded-xl px-3 py-2 text-xs text-cream focus:outline-none focus:border-gold"
+                    >
+                      <option value="Mutton Biryani">Mutton Biryani</option>
+                      <option value="Chicken Biryani">Chicken Biryani</option>
+                      <option value="Family Dum Box">Family Dum Box</option>
+                    </select>
+
+                    <div className="flex items-center gap-1 bg-charcoal-near px-2.5 py-1.5 rounded-xl border border-cream/15">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          aria-label={`Rate ${star} stars`}
+                          onClick={() => setReviewRating(star)}
+                        >
+                          <Star
+                            className={`w-4 h-4 ${star <= reviewRating ? 'fill-gold text-gold' : 'text-cream/20'}`}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <textarea
+                    required
+                    value={reviewComment}
+                    onChange={(e) => setReviewComment(e.target.value)}
+                    placeholder="How was the Seeraga Samba grain texture? Was the dum spice balanced?"
+                    aria-label="Review comment"
+                    rows={4}
+                    className="w-full bg-charcoal-near border border-cream/20 rounded-xl p-3 text-xs text-cream placeholder-cream/40 focus:outline-none focus:border-gold"
+                  />
+
+                  {submitError && (
+                    <p className="text-xs text-red-400">{submitError}</p>
+                  )}
+
+                  <div className="flex justify-end gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowSubmitModal(false);
+                        setSubmitError(null);
+                      }}
+                      className="px-4 py-2 rounded-xl text-xs text-cream/60 hover:text-cream"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="px-5 py-2 rounded-xl text-xs font-bold bg-gold text-charcoal-pure hover:bg-gold-light disabled:opacity-60"
+                    >
+                      {isSubmitting ? 'Submitting...' : 'Submit Review'}
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
           </div>
         )}
