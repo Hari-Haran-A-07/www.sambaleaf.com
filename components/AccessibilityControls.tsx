@@ -1,32 +1,68 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Eye, Type, Sparkles, X, Keyboard, Contrast } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Eye, Type, X, Keyboard, Contrast } from 'lucide-react';
+import { getStoredItem, setStoredItem } from '../lib/storage';
+
+type FontSize = 'normal' | 'large' | 'xl';
+
+interface A11yPreferences {
+  fontSize: FontSize;
+  highContrast: boolean;
+}
+
+const A11Y_STORAGE_KEY = 'sambaleaf_a11y_prefs_v1';
+const DEFAULT_PREFS: A11yPreferences = { fontSize: 'normal', highContrast: false };
+
+function syncDocumentClasses(fontSize: FontSize, highContrast: boolean) {
+  const root = document.documentElement;
+  root.classList.remove('text-size-normal', 'text-size-large', 'text-size-xl');
+  root.classList.add(`text-size-${fontSize}`);
+  root.classList.toggle('high-contrast-mode', highContrast);
+}
 
 export default function AccessibilityControls() {
   const [isOpen, setIsOpen] = useState(false);
-  const [fontSize, setFontSize] = useState<'normal' | 'large' | 'xl'>('normal');
+  const [fontSize, setFontSize] = useState<FontSize>('normal');
   const [highContrast, setHighContrast] = useState(false);
 
-  const applyFontSize = (size: 'normal' | 'large' | 'xl') => {
+  useEffect(() => {
+    const saved = getStoredItem<A11yPreferences>(A11Y_STORAGE_KEY, DEFAULT_PREFS);
+    const validSize: FontSize =
+      saved.fontSize === 'large' || saved.fontSize === 'xl' ? saved.fontSize : 'normal';
+    const validContrast = Boolean(saved.highContrast);
+
+    setFontSize(validSize);
+    setHighContrast(validContrast);
+    syncDocumentClasses(validSize, validContrast);
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen]);
+
+  const applyFontSize = (size: FontSize) => {
     setFontSize(size);
-    document.documentElement.classList.remove('text-size-normal', 'text-size-large', 'text-size-xl');
-    document.documentElement.classList.add(`text-size-${size}`);
+    syncDocumentClasses(size, highContrast);
+    setStoredItem(A11Y_STORAGE_KEY, { fontSize: size, highContrast });
   };
 
   const toggleContrast = () => {
     const next = !highContrast;
     setHighContrast(next);
-    if (next) {
-      document.documentElement.classList.add('high-contrast-mode');
-    } else {
-      document.documentElement.classList.remove('high-contrast-mode');
-    }
+    syncDocumentClasses(fontSize, next);
+    setStoredItem(A11Y_STORAGE_KEY, { fontSize, highContrast: next });
   };
 
   return (
     <>
       <button
+        type="button"
         onClick={() => setIsOpen(true)}
         className="fixed bottom-6 left-6 z-40 p-2.5 rounded-full bg-charcoal-deep/90 border border-cream/20 text-cream/70 hover:text-gold hover:border-gold shadow-2xl backdrop-blur-md transition-all"
         title="Accessibility & Display Options"
@@ -36,10 +72,17 @@ export default function AccessibilityControls() {
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 bg-charcoal-pure/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Display and reading preferences"
+          className="fixed inset-0 z-50 bg-charcoal-pure/80 backdrop-blur-sm flex items-center justify-center p-4"
+        >
           <div className="bg-charcoal-deep border border-gold/40 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
             <button
+              type="button"
               onClick={() => setIsOpen(false)}
+              aria-label="Close accessibility preferences"
               className="absolute top-5 right-5 text-cream/40 hover:text-cream"
             >
               <X className="w-5 h-5" />
@@ -61,6 +104,8 @@ export default function AccessibilityControls() {
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   <button
+                    type="button"
+                    aria-pressed={fontSize === 'normal'}
                     onClick={() => applyFontSize('normal')}
                     className={`py-2 rounded-xl text-xs font-semibold border transition ${
                       fontSize === 'normal' ? 'bg-gold text-charcoal-pure border-gold font-bold' : 'bg-charcoal-near border-cream/10 text-cream/70'
@@ -69,6 +114,8 @@ export default function AccessibilityControls() {
                     Standard (A)
                   </button>
                   <button
+                    type="button"
+                    aria-pressed={fontSize === 'large'}
                     onClick={() => applyFontSize('large')}
                     className={`py-2 rounded-xl text-sm font-semibold border transition ${
                       fontSize === 'large' ? 'bg-gold text-charcoal-pure border-gold font-bold' : 'bg-charcoal-near border-cream/10 text-cream/70'
@@ -77,6 +124,8 @@ export default function AccessibilityControls() {
                     Large (A+)
                   </button>
                   <button
+                    type="button"
+                    aria-pressed={fontSize === 'xl'}
                     onClick={() => applyFontSize('xl')}
                     className={`py-2 rounded-xl text-base font-semibold border transition ${
                       fontSize === 'xl' ? 'bg-gold text-charcoal-pure border-gold font-bold' : 'bg-charcoal-near border-cream/10 text-cream/70'
@@ -90,6 +139,8 @@ export default function AccessibilityControls() {
               {/* High Contrast Toggle */}
               <div className="pt-2">
                 <button
+                  type="button"
+                  aria-pressed={highContrast}
                   onClick={toggleContrast}
                   className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-charcoal-near border border-cream/10 text-xs text-cream font-semibold hover:border-cream/20 transition"
                 >
@@ -122,6 +173,7 @@ export default function AccessibilityControls() {
 
             <div className="mt-6 text-right">
               <button
+                type="button"
                 onClick={() => setIsOpen(false)}
                 className="px-5 py-2 rounded-xl bg-gold text-charcoal-pure font-bold text-xs"
               >
