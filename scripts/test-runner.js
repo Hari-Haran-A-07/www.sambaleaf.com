@@ -577,6 +577,30 @@ describe('Server-Side Order Pricing Engine', () => {
   });
 });
 
+// Tamil Culinary Ritual, Glossary, Provenance & Pairings
+const { DINING_RITUAL_STEPS, getWrappedRitualIndex } = require('../lib/diningRitual');
+const { CULINARY_GLOSSARY, searchGlossaryTerms } = require('../lib/glossaryData');
+const { SPICE_PROVENANCE, filterIngredientsByCategory } = require('../lib/provenanceData');
+const { CULINARY_PAIRINGS, filterPairingsByCategory } = require('../lib/pairingsData');
+describe('Heritage Ritual, Glossary, Provenance & Pairings', () => {
+  test('wraps banana leaf dining ritual steps cyclically', () => {
+    expect(DINING_RITUAL_STEPS.length).toBe(5);
+    expect(getWrappedRitualIndex(0, -1)).toBe(4);
+    expect(getWrappedRitualIndex(4, 1)).toBe(0);
+  });
+  test('searches Tamil culinary glossary by English, Tamil, and phonetic terms', () => {
+    expect(CULINARY_GLOSSARY.length).toBe(6);
+    expect(searchGlossaryTerms('ustad').length).toBe(1);
+    expect(searchGlossaryTerms('தால்ச்சா').length).toBe(1);
+  });
+  test('filters provenance ingredients and digestive pairings by category', () => {
+    expect(SPICE_PROVENANCE.length).toBe(6);
+    expect(filterIngredientsByCategory('Spices').length).toBe(2);
+    expect(CULINARY_PAIRINGS.length).toBe(4);
+    expect(filterPairingsByCategory('Digestive Broth').length).toBe(2);
+  });
+});
+
 // Summary
 console.log('\n-----------------------------------------------------');
 console.log(`\x1b[1mTest Results: ${passedTests}/${totalTests} Passed (${failedTests} Failed)\x1b[0m`);
