@@ -1,32 +1,24 @@
 'use client';
 
 import React, { useState } from 'react';
-import { MapPin, CheckCircle, Clock, Truck, ShieldCheck, AlertCircle } from 'lucide-react';
+import { MapPin, CheckCircle, AlertCircle } from 'lucide-react';
 import { formatINR } from '../lib/formatters';
-import { KARUR_ZONES, getDeliveryZone, ZoneDetail } from '../lib/deliveryZones';
-
-const ZONES = KARUR_ZONES;
+import { findDeliveryZone, listAllZones, ZoneDetail } from '../lib/deliveryZones';
+import { trackEvent } from '../lib/analytics';
 
 export default function DeliveryRadiusChecker() {
   const [query, setQuery] = useState('');
   const [matchedZone, setMatchedZone] = useState<ZoneDetail | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const allZones = listAllZones();
 
-  const handleCheck = () => {
-    if (!query) return;
-    const clean = query.trim().toLowerCase();
-
-    // Check pincode match
-    if (ZONES[clean]) {
-      setMatchedZone(ZONES[clean]);
-      setNotFound(false);
-      return;
-    }
-
-    // Check locality substring match
-    const found = Object.values(ZONES).find(z =>
-      z.area.toLowerCase().includes(clean) || clean.includes(z.area.split(',')[0].toLowerCase())
-    );
+  const runLookup = (rawQuery: string) => {
+    if (!rawQuery.trim()) return;
+    const found = findDeliveryZone(rawQuery);
+    trackEvent('check_delivery_zone', {
+      matched: Boolean(found),
+      pincode: found?.pincode || 'unknown'
+    });
 
     if (found) {
       setMatchedZone(found);
@@ -35,6 +27,11 @@ export default function DeliveryRadiusChecker() {
       setMatchedZone(null);
       setNotFound(true);
     }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    runLookup(query);
   };
 
   return (
@@ -50,21 +47,37 @@ export default function DeliveryRadiusChecker() {
         Enter your 6-digit Karur pincode (e.g. 639001, 639002, 639005) or neighborhood name:
       </p>
 
-      <div className="flex gap-2 max-w-lg mb-4">
+      <form onSubmit={handleSubmit} className="flex gap-2 max-w-lg mb-3">
         <input
           type="text"
+          aria-label="Karur pincode or neighborhood name"
           value={query}
           onChange={(e) => { setQuery(e.target.value); setNotFound(false); }}
-          onKeyDown={(e) => e.key === 'Enter' && handleCheck()}
           placeholder="e.g. 639002 or Thanthonimalai"
           className="flex-1 bg-charcoal-near px-4 py-2.5 rounded-xl border border-cream/20 text-xs text-cream focus:outline-none focus:border-gold"
         />
         <button
-          onClick={handleCheck}
+          type="submit"
           className="px-5 py-2.5 bg-gold hover:bg-gold-light text-charcoal-pure text-xs font-bold uppercase rounded-xl transition shadow"
         >
           Verify
         </button>
+      </form>
+
+      <div className="flex flex-wrap gap-1.5 mb-4">
+        {allZones.map((zone) => (
+          <button
+            key={zone.pincode}
+            type="button"
+            onClick={() => {
+              setQuery(zone.pincode);
+              runLookup(zone.pincode);
+            }}
+            className="px-2.5 py-1 rounded-lg bg-charcoal-near/80 border border-cream/10 hover:border-gold/40 text-[11px] font-mono text-cream/70 hover:text-gold transition"
+          >
+            {zone.pincode}
+          </button>
+        ))}
       </div>
 
       {matchedZone && (

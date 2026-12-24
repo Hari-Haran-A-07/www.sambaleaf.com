@@ -91,3 +91,30 @@ export function calculateDeliveryFee(pincode: string, orderTotal: number): {
     zone
   };
 }
+
+/**
+ * Returns all serviced Karur zones sorted by pincode.
+ */
+export function listAllZones(): ZoneDetail[] {
+  return Object.values(KARUR_ZONES).sort((a, b) => a.pincode.localeCompare(b.pincode));
+}
+
+/**
+ * Finds a matching Karur delivery zone by exact pincode or neighborhood name.
+ */
+export function findDeliveryZone(query: string): ZoneDetail | null {
+  const clean = query.trim().toLowerCase();
+  if (!clean) return null;
+
+  const byPincode = getDeliveryZone(clean);
+  if (byPincode) return byPincode;
+
+  return (
+    Object.values(KARUR_ZONES).find(
+      (z) =>
+        z.area.toLowerCase().includes(clean) ||
+        z.hub.toLowerCase().includes(clean) ||
+        clean.includes(z.area.split(',')[0].toLowerCase())
+    ) || null
+  );
+}
