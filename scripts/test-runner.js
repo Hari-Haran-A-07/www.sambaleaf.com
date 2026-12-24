@@ -601,6 +601,35 @@ describe('Heritage Ritual, Glossary, Provenance & Pairings', () => {
   });
 });
 
+// Web Vitals Performance & Budget Monitor
+const {
+  rateWebVital,
+  logMetric,
+  getRecordedMetrics,
+  clearRecordedMetrics,
+  getWebVitalsBudgetStatus
+} = require('../lib/performance');
+describe('Web Vitals Performance & Budget Monitor', () => {
+  test('classifies FCP, LCP, and CLS thresholds accurately', () => {
+    expect(rateWebVital('FCP', 1200)).toBe('good');
+    expect(rateWebVital('LCP', 3200)).toBe('needs-improvement');
+    expect(rateWebVital('CLS', 0.35)).toBe('poor');
+  });
+  test('records metrics in buffer and evaluates budget health', () => {
+    clearRecordedMetrics();
+    logMetric('FCP', 950);
+    logMetric('LCP', 1800);
+    expect(getRecordedMetrics().length).toBe(2);
+    expect(getWebVitalsBudgetStatus().status).toBe('healthy');
+
+    logMetric('CLS', 0.4);
+    const summary = getWebVitalsBudgetStatus();
+    expect(summary.status).toBe('needs-attention');
+    expect(summary.poor).toBe(1);
+    expect(summary.good).toBe(2);
+  });
+});
+
 // Summary
 console.log('\n-----------------------------------------------------');
 console.log(`\x1b[1mTest Results: ${passedTests}/${totalTests} Passed (${failedTests} Failed)\x1b[0m`);
